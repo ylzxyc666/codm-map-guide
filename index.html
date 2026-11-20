@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CODM 地图点位攻略站</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1 class="site-title">CODM 地图点位攻略站</h1>
+      <p class="site-sub">热点战 · 爆破 地图点位与复活点参考（课程 Mini Program V1 示例原型）</p>
+    </div>
+  </header>
+
+  <section class="toolbar container">
+    <div id="modeFilters" class="mode-filters" role="group" aria-label="按模式筛选"></div>
+    <input id="searchInput" class="search-input" type="search" placeholder="搜索地图名称…" autocomplete="off">
+  </section>
+
+  <main class="container" id="view"></main>
+
+  <footer class="site-footer container">
+    <p>课程作业示例原型 · 点位内容须经实战核实 · 不使用官方版权素材</p>
+  </footer>
+
+  <!-- 数据与逻辑分离：data.js 提供数据，app.js 负责渲染 -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
