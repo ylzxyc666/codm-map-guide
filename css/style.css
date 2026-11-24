@@ -194,7 +194,15 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin-bottom: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .spot-card .spot-name { font-weight: 600; }
@@ -222,6 +230,108 @@ body {
   margin-top: 6px;
   font-size: 13px;
   color: var(--text-dim);
+}
+
+/* ===== 自绘简图 ===== */
+.block-title {
+  font-size: 15px;
+  color: var(--text-dim);
+  margin: 20px 0 10px;
+}
+
+.schematic {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin: 0 auto 24px;
+  max-width: 560px;
+}
+
+.map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #101216;
+  border-radius: 8px;
+}
+
+.region { stroke: var(--line); stroke-width: 0.6; }
+.region-building { fill: #333a45; }
+.region-cover    { fill: #3a3325; }
+.region-path     { fill: #262b33; }
+
+.region-label {
+  fill: var(--text-dim);
+  font-size: 3.4px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* 点位 pin */
+.pin { cursor: pointer; }
+.pin circle { stroke: #101216; stroke-width: 0.8; }
+.pin-num {
+  fill: #fff;
+  font-size: 3.4px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.pin.tag-attack circle             { fill: #ef8f8f; }
+.pin.tag-defense circle            { fill: #8fbcef; }
+.pin.tag-rotate circle             { fill: #9fd69f; }
+.pin.tag-spawn-adv circle          { fill: var(--accent); }
+.pin.tag-spawn-dis circle          { fill: #c2c6cf; }
+
+.pin.active circle {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+/* ===== 点位卡片：互斥展开 ===== */
+.spot-card.active {
+  border-color: var(--accent);
+}
+
+.spot-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--text-dim);
+  font-size: 12px;
+  flex: none;
+}
+
+.spot-chevron {
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: 16px;
+  flex: none;
+}
+
+.spot-body { display: none; margin-top: 10px; }
+.spot-card.active .spot-body { display: block; }
+
+.verify-tag {
+  display: inline-flex;
+  margin-top: 8px;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: rgba(150, 150, 160, 0.2);
+  color: #c2c6cf;
+}
+
+.verify-tag.verified {
+  background: rgba(120, 180, 120, 0.18);
+  color: #9fd69f;
 }
 
 .empty-state {

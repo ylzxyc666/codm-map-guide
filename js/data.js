@@ -1,9 +1,14 @@
 /* ============================================================
- * CODM 地图点位攻略站 V1 · 示例数据
+ * CODM 地图点位攻略站 V1 · 数据文件
  * ------------------------------------------------------------
- * 说明：当前为占位示例数据，仅用于验证列表 / 详情结构与交互。
- * 正式内容须对照实际地图布局整理，并经实战或同学试用核实后替换。
- * 数据字段与 proposal.md 第 7 节保持一致。
+ * 说明：
+ * - 数据与视图分离：本文件只提供数据，渲染逻辑见 app.js。
+ * - 当前为骨架阶段，先以「核弹小镇」一张图跑通自绘简图 +
+ *   可点击点位 + 下方互斥展开的交互；其余地图在 P2 阶段补充。
+ * - 点位描述为社区口径整理，verified=false 表示尚待实战 /
+ *   同学试用核实，正式定稿前不要当作确认结论。
+ * - 简图为自绘示意，不使用官方地图截图；坐标 x/y 为 0–100
+ *   的百分比相对位置，对应 SVG viewBox 100×100。
  * ============================================================ */
 
 const MAPS_DATA = {
@@ -15,119 +20,84 @@ const MAPS_DATA = {
 
   maps: [
     {
-      id: "map-demo-01",
-      name: "示例地图 A（待替换）",
-      size: "medium",
-      style: "中型交汇地图",
-      description: "示例数据，用于展示卡片与详情结构；正式地图名单在 P1 阶段确认后替换。",
+      id: "map-nuketown",
+      name: "核弹小镇",
+      size: "small",
+      style: "小型对称三线小镇",
+      description:
+        "经典对称三线图：南北两栋二层房对峙，中间环岛以车辆作为掩体，交火集中在中路与两侧通路。",
+      // 本批名单一图只归属一个模式；用于列表筛选与卡片标注
+      modeId: "hardpoint",
+
+      // 自绘简图：viewBox 固定 100×100，区域按相对坐标摆放
+      schematic: {
+        regions: [
+          { shape: "rect", kind: "building", x: 22, y: 6,  w: 28, h: 24, label: "北·绿蓝二层房" },
+          { shape: "rect", kind: "building", x: 50, y: 70, w: 28, h: 24, label: "南·黄二层房" },
+          { shape: "ellipse", kind: "cover",  cx: 50, cy: 50, rx: 16, ry: 11, label: "中路环岛" },
+          { shape: "rect", kind: "path", x: 4,  y: 38, w: 12, h: 24, label: "西侧通路" },
+          { shape: "rect", kind: "path", x: 84, y: 38, w: 12, h: 24, label: "东侧通路" }
+        ]
+      },
+
       modes: [
         {
           modeId: "hardpoint",
           spots: [
             {
-              id: "hp-01-spot-01",
-              name: "中路掩体一侧复活点",
-              type: "spawn-advantage",
-              zone: "第 1 热点",
-              position: "靠近中路掩体、距当前热点较近的一侧",
-              purpose: "离热点更近，队友在近点一侧复活后可依托掩体控点、压缩敌方空间",
-              note: "示例描述，正式内容按实战核对"
-            },
-            {
-              id: "hp-01-spot-02",
-              name: "外侧通路复活点",
-              type: "spawn-disadvantage",
-              zone: "第 1 热点",
-              position: "远离热点的外侧通路，转点路线长、掩体较少",
-              purpose: "处于劣活时避免贸然冲出，优先依托掩体推进，防止被提前架枪",
-              note: "示例描述，正式内容按实战核对"
-            },
-            {
-              id: "hp-01-spot-03",
-              name: "热点旁高台窗口",
+              id: "nt-hp-01",
+              name: "北房二楼窗口",
               type: "defense",
-              zone: "第 2 热点",
-              position: "第 2 热点旁高台窗口，可俯视点内进出路线",
-              purpose: "控制点内与主要通道进出，支援队友占点",
-              note: "注意侧翼绕后"
+              zone: "第 1 热点",
+              x: 35, y: 18,
+              position: "北侧二层房窗口，可俯视中路与环岛",
+              purpose: "控制中路进出路线，支援队友围绕热点拉扯",
+              note: "对面南房二楼可能反架，注意侧翼绕后；待实战核实",
+              verified: false
             },
             {
-              id: "hp-01-spot-04",
-              name: "侧巷提前转点路线",
+              id: "nt-hp-02",
+              name: "南房二楼窗口",
+              type: "defense",
+              zone: "第 1 热点",
+              x: 65, y: 82,
+              position: "南侧二层房窗口，与北房二楼隔中路对称",
+              purpose: "从另一侧俯视环岛与中路，压制前压的敌人",
+              note: "与北房二楼互为对枪位，开局注意抢先；待实战核实",
+              verified: false
+            },
+            {
+              id: "nt-hp-03",
+              name: "环岛巴士与卡车掩体",
               type: "rotate",
               zone: "第 1 → 第 2 热点",
-              position: "沿侧巷前往下一个热点的路线",
-              purpose: "提前抵达下一热点并控制优活，避免落到劣活一侧",
-              note: "建议在热点轮换前提前转点"
-            }
-          ]
-        },
-        {
-          modeId: "snd",
-          spots: [
-            {
-              id: "snd-01-spot-01",
-              name: "包点 A 突进路线",
-              type: "attack",
-              zone: "进攻方",
-              position: "从中路向包点 A 推进的主要路线",
-              purpose: "协同队友推进、寻找下包时机",
-              note: "示例描述，正式内容按实战核对"
+              x: 50, y: 50,
+              position: "中路环岛内的巴士、卡车等车辆掩体后",
+              purpose: "借车辆遮挡推进与转点，避免在开阔路面被直架",
+              note: "车辆两侧都可能被穿，停留在掩体后别长时间露头；待实战核实",
+              verified: false
             },
             {
-              id: "snd-01-spot-02",
-              name: "包点 B 入口架枪位",
-              type: "defense",
-              zone: "防守方",
-              position: "包点 B 入口掩体后",
-              purpose: "拦截进攻方进入包点，拖延拆包 / 下包节奏",
-              note: "示例描述，正式内容按实战核对"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "map-demo-02",
-      name: "示例地图 B（待替换）",
-      size: "small",
-      style: "小型近距离地图",
-      description: "第二张示例地图，用于验证多地图列表筛选与搜索。",
-      modes: [
-        {
-          modeId: "hardpoint",
-          spots: [
-            {
-              id: "hp-02-spot-01",
-              name: "近点一侧复活点",
-              type: "spawn-advantage",
-              zone: "第 1 热点",
-              position: "距当前热点较近、掩体较多的一侧",
-              purpose: "控制优活后围绕热点拉扯拿分",
-              note: "示例描述，正式内容按实战核对"
-            },
-            {
-              id: "hp-02-spot-02",
-              name: "远点一侧复活点",
-              type: "spawn-disadvantage",
-              zone: "第 1 热点",
-              position: "距离热点较远、开阔路段较多的一侧",
-              purpose: "处于劣活时稳妥推进，避免在开阔段被架",
-              note: "示例描述，正式内容按实战核对"
-            }
-          ]
-        },
-        {
-          modeId: "snd",
-          spots: [
-            {
-              id: "snd-02-spot-01",
-              name: "中路夹攻路线",
+              id: "nt-hp-04",
+              name: "西侧房侧路",
               type: "attack",
               zone: "进攻方",
-              position: "中路夹攻包点的协同路线",
-              purpose: "分散防守方注意力，创造下包机会",
-              note: "示例描述，正式内容按实战核对"
+              x: 12, y: 50,
+              position: "西侧房外侧的狭长通路",
+              purpose: "从边路迂回拉扯，分散中路防守方的注意力",
+              note: "窄路遭遇战多，提前预瞄拐角；待实战核实",
+              verified: false
+            },
+            {
+              id: "nt-hp-05",
+              name: "东侧路障侧路",
+              type: "attack",
+              zone: "进攻方",
+              x: 88, y: 50,
+              position: "东侧路障后的对称通路",
+              purpose: "与西侧侧路呼应，提供另一侧的迂回路线",
+              note: "对称结构，留意对面同侧反清；待实战核实",
+              verified: false
             }
           ]
         }
