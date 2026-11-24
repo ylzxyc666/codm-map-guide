@@ -22,6 +22,7 @@ mini program/
 │   ├── data.js         # 地图、简图区域与点位数据（坐标 + 核实状态）
 │   └── app.js          # 渲染、筛选、搜索、路由与点位展开联动
 ├── docs/
+│   ├── 工作日志.md      # 提交 / 推送变更记录
 │   ├── ai-log.md       # AI 交互与决策记录
 │   └── feedback.md     # 用户反馈与改进记录
 └── README.md
