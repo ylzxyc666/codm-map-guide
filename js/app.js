@@ -164,6 +164,13 @@ function renderSchematic(map) {
       shape.setAttribute("ry", region.ry);
       cx = region.cx;
       cy = region.cy;
+    } else if (region.shape === "polygon") {
+      // 多边形外轮廓：points 为 0–100 坐标串，如 "10,20 30,40 ..."
+      shape = document.createElementNS(SVG_NS, "polygon");
+      shape.setAttribute("points", region.points);
+      // 外轮廓标签位置可单独指定，缺省不打标
+      cx = region.labelX;
+      cy = region.labelY;
     } else {
       shape = document.createElementNS(SVG_NS, "rect");
       shape.setAttribute("x", region.x);
@@ -176,7 +183,7 @@ function renderSchematic(map) {
     shape.setAttribute("class", `region region-${region.kind}`);
     svg.appendChild(shape);
 
-    if (region.label) {
+    if (region.label && cx != null && cy != null) {
       svg.appendChild(svgText(cx, cy, region.label, "region-label"));
     }
   });
@@ -326,6 +333,14 @@ function renderDetail(view, mapId) {
     sectionEl.appendChild(spots);
     list.appendChild(sectionEl);
   });
+
+  // 暂无点位时的空态提示
+  if (allSpots(map).length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "点位待补充，后续经实战 / 同学试用核实后录入。";
+    list.appendChild(empty);
+  }
 
   view.append(back, header, schematicTitle, schematic, list);
 }

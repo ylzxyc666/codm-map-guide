@@ -1,0 +1,7 @@
+# 参考用俯瞰图：仅本地对照布局使用，不入库、不上页面（合规要求）
+assets/reference/
+
+# 系统与编辑器杂项
+Thumbs.db
+.DS_Store
+*.log

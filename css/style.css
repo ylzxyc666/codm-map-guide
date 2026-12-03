@@ -260,6 +260,7 @@ body {
 .region-building { fill: #333a45; }
 .region-cover    { fill: #3a3325; }
 .region-path     { fill: #262b33; }
+.region-outline  { fill: #1b2027; stroke: var(--line); stroke-width: 0.9; stroke-dasharray: 2.2 1.6; }
 
 .region-label {
   fill: var(--text-dim);

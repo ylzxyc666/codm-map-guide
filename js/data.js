@@ -25,18 +25,28 @@ const MAPS_DATA = {
       size: "small",
       style: "小型对称三线小镇",
       description:
-        "经典对称三线图：南北两栋二层房对峙，中间环岛以车辆作为掩体，交火集中在中路与两侧通路。",
+        "经典对称小镇：左右两栋主房隔中部环岛对峙，环岛内以车辆作为掩体，顶部与底部各有一条突出通路。简图依据本地参考俯视图自绘示意。",
       // 本批名单一图只归属一个模式；用于列表筛选与卡片标注
       modeId: "hardpoint",
 
-      // 自绘简图：viewBox 固定 100×100，区域按相对坐标摆放
+      // 自绘简图：viewBox 固定 100×100，区域按相对坐标摆放；
+      // 第一项 polygon 为贴合影俯视图的外轮廓垫底，其后为内部大区色块。
+      // 轮廓依据本地参考剪影自绘示意，不使用官方截图。
       schematic: {
         regions: [
-          { shape: "rect", kind: "building", x: 22, y: 6,  w: 28, h: 24, label: "北·绿蓝二层房" },
-          { shape: "rect", kind: "building", x: 50, y: 70, w: 28, h: 24, label: "南·黄二层房" },
-          { shape: "ellipse", kind: "cover",  cx: 50, cy: 50, rx: 16, ry: 11, label: "中路环岛" },
-          { shape: "rect", kind: "path", x: 4,  y: 38, w: 12, h: 24, label: "西侧通路" },
-          { shape: "rect", kind: "path", x: 84, y: 38, w: 12, h: 24, label: "东侧通路" }
+          { shape: "polygon", kind: "outline",
+            points: "3,38 9,34 11,40 15,37 23,30 35,26 41,24 44,8 55,8 57,24 63,26 71,30 81,38 87,43 93,47 99,52 95,66 87,71 81,78 69,81 56,86 44,82 34,79 17,81 11,66 6,58 3,44" },
+          { shape: "rect", kind: "building", x: 43, y: 9,  w: 13, h: 12, label: "顶部突出" },
+          { shape: "polygon", kind: "building",
+            points: "18,34 35,32 35,50 31,50 31,66 24,66 24,52 18,52",
+            label: "左·主房", labelX: 26, labelY: 48 },
+          { shape: "polygon", kind: "building",
+            points: "63,38 80,36 80,54 76,54 76,70 69,70 69,56 63,56",
+            label: "右·主房", labelX: 71, labelY: 54 },
+          { shape: "ellipse", kind: "cover", cx: 49, cy: 44, rx: 12, ry: 14, label: "中路环岛" },
+          { shape: "polygon", kind: "cover", points: "45,36 49,35 50,62 46,63" },
+          { shape: "polygon", kind: "cover", points: "52,19 55,20 54,40 51,39" },
+          { shape: "rect", kind: "cover", x: 48, y: 70, w: 5, h: 8 }
         ]
       },
 
@@ -46,24 +56,24 @@ const MAPS_DATA = {
           spots: [
             {
               id: "nt-hp-01",
-              name: "北房二楼窗口",
+              name: "左主房二楼窗口",
               type: "defense",
               zone: "第 1 热点",
-              x: 35, y: 18,
-              position: "北侧二层房窗口，可俯视中路与环岛",
+              x: 26, y: 46,
+              position: "左侧主房二层窗口，可俯视中路与环岛",
               purpose: "控制中路进出路线，支援队友围绕热点拉扯",
-              note: "对面南房二楼可能反架，注意侧翼绕后；待实战核实",
+              note: "对面右主房二楼可能反架，注意侧翼绕后；待实战核实",
               verified: false
             },
             {
               id: "nt-hp-02",
-              name: "南房二楼窗口",
+              name: "右主房二楼窗口",
               type: "defense",
               zone: "第 1 热点",
-              x: 65, y: 82,
-              position: "南侧二层房窗口，与北房二楼隔中路对称",
+              x: 71, y: 52,
+              position: "右侧主房二层窗口，与左主房隔中路对称",
               purpose: "从另一侧俯视环岛与中路，压制前压的敌人",
-              note: "与北房二楼互为对枪位，开局注意抢先；待实战核实",
+              note: "与左主房二楼互为对枪位，开局注意抢先；待实战核实",
               verified: false
             },
             {
@@ -71,7 +81,7 @@ const MAPS_DATA = {
               name: "环岛巴士与卡车掩体",
               type: "rotate",
               zone: "第 1 → 第 2 热点",
-              x: 50, y: 50,
+              x: 49, y: 44,
               position: "中路环岛内的巴士、卡车等车辆掩体后",
               purpose: "借车辆遮挡推进与转点，避免在开阔路面被直架",
               note: "车辆两侧都可能被穿，停留在掩体后别长时间露头；待实战核实",
@@ -79,29 +89,224 @@ const MAPS_DATA = {
             },
             {
               id: "nt-hp-04",
-              name: "西侧房侧路",
+              name: "顶部突出通路迂回",
               type: "attack",
               zone: "进攻方",
-              x: 12, y: 50,
-              position: "西侧房外侧的狭长通路",
+              x: 49, y: 12,
+              position: "地图顶部向上突出的通路",
               purpose: "从边路迂回拉扯，分散中路防守方的注意力",
               note: "窄路遭遇战多，提前预瞄拐角；待实战核实",
               verified: false
             },
             {
               id: "nt-hp-05",
-              name: "东侧路障侧路",
+              name: "下方斜道迂回",
               type: "attack",
               zone: "进攻方",
-              x: 88, y: 50,
-              position: "东侧路障后的对称通路",
-              purpose: "与西侧侧路呼应，提供另一侧的迂回路线",
-              note: "对称结构，留意对面同侧反清；待实战核实",
+              x: 49, y: 80,
+              position: "地图底部向下斜出的通路",
+              purpose: "与顶部通路呼应，提供另一侧的迂回路线",
+              note: "留意对面同侧反清；待实战核实",
               verified: false
             }
           ]
         }
       ]
+    },
+
+    // ---------- 热点战：攻坚训练场 ----------
+    {
+      id: "map-training",
+      name: "攻坚训练场",
+      size: "medium",
+      style: "纵向长条训练场",
+      description: "顶部小建筑、右上房间，中部与下部各一道横楼横贯，左下接弧形道路。简图依参考俯视图自绘示意。",
+      modeId: "hardpoint",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "32,2 68,2 68,10 86,10 86,90 64,98 36,98 14,90 14,10 32,10" },
+          { shape: "rect", kind: "building", x: 40, y: 3,  w: 20, h: 8,  label: "顶部建筑" },
+          { shape: "rect", kind: "building", x: 58, y: 18, w: 22, h: 24, label: "右上房间" },
+          { shape: "rect", kind: "building", x: 16, y: 34, w: 30, h: 12, label: "中部横楼" },
+          { shape: "rect", kind: "building", x: 8,  y: 64, w: 54, h: 16, label: "下部横楼" },
+          { shape: "ellipse", kind: "path", cx: 28, cy: 84, rx: 18, ry: 10, label: "左下弧路" }
+        ]
+      },
+      modes: [ { modeId: "hardpoint", spots: [] } ]
+    },
+
+    // ---------- 热点战：山景别墅 ----------
+    {
+      id: "map-villa",
+      name: "山景别墅",
+      size: "medium",
+      style: "横向别墅庭院",
+      description: "顶部同心圆环形喷泉，中部连片房间群，左下突出房，右下两处椭圆泳池/温泉。简图依参考俯视图自绘示意。",
+      modeId: "hardpoint",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "20,30 30,22 40,20 42,10 58,10 60,20 78,22 88,32 96,40 92,58 84,66 70,70 50,68 30,66 18,58 16,40" },
+          { shape: "ellipse", kind: "cover", cx: 50, cy: 22, rx: 12, ry: 11, label: "环形喷泉" },
+          { shape: "rect", kind: "building", x: 30, y: 30, w: 40, h: 18, label: "中部房间群" },
+          { shape: "rect", kind: "building", x: 18, y: 48, w: 16, h: 16, label: "左下突出房" },
+          { shape: "ellipse", kind: "cover", cx: 66, cy: 56, rx: 7, ry: 6 },
+          { shape: "ellipse", kind: "cover", cx: 80, cy: 54, rx: 7, ry: 6 }
+        ]
+      },
+      modes: [ { modeId: "hardpoint", spots: [] } ]
+    },
+
+    // ---------- 热点战：雪山之巅 ----------
+    {
+      id: "map-snowpeak",
+      name: "雪山之巅",
+      size: "large",
+      style: "竖长雪山据点",
+      description: "顶部小块，中部一道大横楼，下部左右双房，左下油罐圆，外围为可作战范围。简图依参考俯视图自绘示意。",
+      modeId: "hardpoint",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "38,2 62,2 62,12 74,14 78,30 74,48 72,64 66,80 58,92 42,92 34,80 28,64 26,48 28,30 32,14 38,12" },
+          { shape: "rect", kind: "building", x: 42, y: 4,  w: 16, h: 10, label: "顶部小块" },
+          { shape: "rect", kind: "building", x: 30, y: 30, w: 40, h: 18, label: "中部大横楼" },
+          { shape: "rect", kind: "building", x: 32, y: 56, w: 16, h: 18, label: "下部左房" },
+          { shape: "rect", kind: "building", x: 54, y: 56, w: 16, h: 18, label: "下部右房" },
+          { shape: "ellipse", kind: "cover", cx: 32, cy: 74, rx: 5, ry: 5, label: "油罐" }
+        ]
+      },
+      modes: [ { modeId: "hardpoint", spots: [] } ]
+    },
+
+    // ---------- 热点战：生态圈 ----------
+    {
+      id: "map-biosphere",
+      name: "生态圈",
+      size: "medium",
+      style: "竖长窄形生态园区",
+      description: "顶部窄条入口，中上部左右房间夹中路，中部错落建筑，右侧椭圆掩体，下部逐渐收窄。简图依参考俯视图自绘示意。",
+      modeId: "hardpoint",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "44,2 56,2 56,16 66,22 70,36 66,50 62,64 56,80 50,94 44,80 38,64 34,50 30,36 34,22 44,16" },
+          { shape: "rect", kind: "building", x: 36, y: 24, w: 14, h: 16, label: "左上房间" },
+          { shape: "rect", kind: "building", x: 52, y: 26, w: 14, h: 16, label: "右上房间" },
+          { shape: "rect", kind: "building", x: 38, y: 42, w: 24, h: 14, label: "中部建筑" },
+          { shape: "ellipse", kind: "cover", cx: 62, cy: 44, rx: 6, ry: 8, label: "右侧掩体" },
+          { shape: "rect", kind: "building", x: 42, y: 64, w: 16, h: 18, label: "下部收窄" }
+        ]
+      },
+      modes: [ { modeId: "hardpoint", spots: [] } ]
+    },
+
+    // ---------- 爆破：滨海酒镇 ----------
+    {
+      id: "map-winetown",
+      name: "滨海酒镇",
+      size: "medium",
+      style: "横向城镇巷战",
+      description: "左上突出房，中部多块室内包点，右侧连片建筑群，右下斜切角。简图依参考俯视图自绘示意。",
+      modeId: "snd",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "12,24 28,18 46,16 64,16 80,20 90,28 92,46 84,60 66,68 40,68 20,62 12,48" },
+          { shape: "rect", kind: "building", x: 16, y: 26, w: 18, h: 16, label: "左上房" },
+          { shape: "rect", kind: "building", x: 38, y: 26, w: 22, h: 24, label: "中部包点" },
+          { shape: "rect", kind: "building", x: 64, y: 24, w: 22, h: 28, label: "右侧建筑群" },
+          { shape: "ellipse", kind: "cover", cx: 50, cy: 40, rx: 5, ry: 5 }
+        ]
+      },
+      modes: [ { modeId: "snd", spots: [] } ]
+    },
+
+    // ---------- 爆破：突尼斯 ----------
+    {
+      id: "map-tunis",
+      name: "突尼斯",
+      size: "medium",
+      style: "近方形中东城镇",
+      description: "顶部突出小块，左右房间夹中路，右下一处椭圆掩体，左侧外伸小块。简图依参考俯视图自绘示意。",
+      modeId: "snd",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "16,20 30,14 44,14 46,6 56,6 58,14 74,16 86,24 88,44 80,58 60,64 38,62 20,56 14,40" },
+          { shape: "rect", kind: "building", x: 44, y: 6,  w: 12, h: 10, label: "顶部突出" },
+          { shape: "rect", kind: "building", x: 20, y: 26, w: 18, h: 22, label: "左房" },
+          { shape: "rect", kind: "building", x: 62, y: 26, w: 18, h: 22, label: "右房" },
+          { shape: "rect", kind: "path",     x: 40, y: 26, w: 18, h: 22, label: "中路" },
+          { shape: "ellipse", kind: "cover", cx: 72, cy: 50, rx: 6, ry: 6, label: "椭圆掩体" }
+        ]
+      },
+      modes: [ { modeId: "snd", spots: [] } ]
+    },
+
+    // ---------- 爆破：枪火战区 ----------
+    {
+      id: "map-gunfire",
+      name: "枪火战区",
+      size: "medium",
+      style: "开阔工业废墟",
+      description: "中部一片大空地，右上建筑块，右下长条房，左下小块。简图依参考俯视图自绘示意（本站收录于爆破板块）。",
+      modeId: "snd",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "10,30 24,22 42,18 60,20 78,22 90,30 96,42 88,56 70,64 44,64 20,58 10,46" },
+          { shape: "rect", kind: "building", x: 64, y: 26, w: 22, h: 18, label: "右上建筑" },
+          { shape: "rect", kind: "building", x: 56, y: 48, w: 30, h: 12, label: "右下长条房" },
+          { shape: "rect", kind: "building", x: 14, y: 32, w: 18, h: 16, label: "左块" },
+          { shape: "ellipse", kind: "path", cx: 44, cy: 38, rx: 18, ry: 13, label: "中部空地" }
+        ]
+      },
+      modes: [ { modeId: "snd", spots: [] } ]
+    },
+
+    // ---------- 爆破：发射基地 ----------
+    {
+      id: "map-launch",
+      name: "发射基地",
+      size: "large",
+      style: "近方形发射场区",
+      description: "顶部多房间，左中方房，右侧一座弧形大厅，中部圆台，底部竖楼，散布多个小圆掩体。简图依参考俯视图自绘示意。",
+      modeId: "snd",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "24,16 40,10 60,10 76,16 84,30 84,50 76,64 60,70 40,68 26,58 22,40" },
+          { shape: "rect", kind: "building", x: 32, y: 14, w: 20, h: 14, label: "顶部房间" },
+          { shape: "rect", kind: "building", x: 24, y: 30, w: 16, h: 18, label: "左中方房" },
+          { shape: "ellipse", kind: "building", cx: 70, cy: 42, rx: 14, ry: 18, label: "弧形大厅" },
+          { shape: "ellipse", kind: "cover", cx: 48, cy: 38, rx: 7, ry: 7, label: "中部圆台" },
+          { shape: "rect", kind: "building", x: 44, y: 52, w: 12, h: 16, label: "底部竖楼" }
+        ]
+      },
+      modes: [ { modeId: "snd", spots: [] } ]
+    },
+
+    // ---------- 爆破：废弃办公室 ----------
+    {
+      id: "map-office",
+      name: "废弃办公室",
+      size: "medium",
+      style: "纵向办公楼废墟",
+      description: "顶部两块小房，中部左右房间夹中庭大方块，右侧一列房，下部一块外场大块，左侧外伸一块。简图依参考俯视图自绘示意。",
+      modeId: "snd",
+      schematic: {
+        regions: [
+          { shape: "polygon", kind: "outline",
+            points: "32,6 68,6 68,18 82,24 82,44 78,50 78,74 66,78 34,78 22,74 22,44 18,30 32,18" },
+          { shape: "rect", kind: "building", x: 36, y: 10, w: 14, h: 10, label: "顶部小房" },
+          { shape: "rect", kind: "building", x: 36, y: 30, w: 28, h: 22, label: "中庭方块" },
+          { shape: "rect", kind: "building", x: 66, y: 26, w: 12, h: 30, label: "右侧列房" },
+          { shape: "rect", kind: "building", x: 28, y: 56, w: 44, h: 18, label: "下部外场" }
+        ]
+      },
+      modes: [ { modeId: "snd", spots: [] } ]
     }
   ]
 };
