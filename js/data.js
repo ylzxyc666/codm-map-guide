@@ -253,7 +253,53 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "cover", cx: 50, cy: 40, rx: 5, ry: 5 }
         ]
       },
-      modes: [ { modeId: "snd", spots: [] } ]
+      modes: [
+        {
+          modeId: "snd",
+          spots: [
+            {
+              id: "map-winetown-a-01",
+              name: "A 包点",
+              zone: "A 包点",
+              x: 79.3, y: 27.8,
+              position: "A 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-winetown-b-01",
+              name: "B 包点",
+              zone: "B 包点",
+              x: 21.3, y: 28.9,
+              position: "B 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-winetown-atk-01",
+              name: "攻方出生点",
+              zone: "攻方出生点",
+              x: 50, y: 84.3,
+              position: "攻方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-winetown-def-01",
+              name: "守方出生点",
+              zone: "守方出生点",
+              x: 62.9, y: 6.5,
+              position: "守方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 爆破：突尼斯 ----------
@@ -282,7 +328,53 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "cover", cx: 72, cy: 50, rx: 6, ry: 6, label: "椭圆掩体" }
         ]
       },
-      modes: [ { modeId: "snd", spots: [] } ]
+      modes: [
+        {
+          modeId: "snd",
+          spots: [
+            {
+              id: "map-tunis-a-01",
+              name: "A 包点",
+              zone: "A 包点",
+              x: 85.1, y: 54.5,
+              position: "A 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-tunis-b-01",
+              name: "B 包点",
+              zone: "B 包点",
+              x: 28, y: 67.7,
+              position: "B 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-tunis-atk-01",
+              name: "攻方出生点",
+              zone: "攻方出生点",
+              x: 45.5, y: 9.9,
+              position: "攻方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-tunis-def-01",
+              name: "守方出生点",
+              zone: "守方出生点",
+              x: 67.1, y: 87.1,
+              position: "守方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 爆破：枪火战区 ----------
@@ -310,7 +402,53 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "path", cx: 44, cy: 38, rx: 18, ry: 13, label: "中部空地" }
         ]
       },
-      modes: [ { modeId: "snd", spots: [] } ]
+      modes: [
+        {
+          modeId: "snd",
+          spots: [
+            {
+              id: "map-gunfire-a-01",
+              name: "A 包点",
+              zone: "A 包点",
+              x: 73.5, y: 82.2,
+              position: "A 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-gunfire-b-01",
+              name: "B 包点",
+              zone: "B 包点",
+              x: 71.2, y: 22.7,
+              position: "B 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-gunfire-atk-01",
+              name: "攻方出生点",
+              zone: "攻方出生点",
+              x: 15.2, y: 63.2,
+              position: "攻方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-gunfire-def-01",
+              name: "守方出生点",
+              zone: "守方出生点",
+              x: 93.2, y: 49.3,
+              position: "守方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 爆破：发射基地 ----------
@@ -339,7 +477,53 @@ const MAPS_DATA = {
           { shape: "rect", kind: "building", x: 44, y: 52, w: 12, h: 16, label: "底部竖楼" }
         ]
       },
-      modes: [ { modeId: "snd", spots: [] } ]
+      modes: [
+        {
+          modeId: "snd",
+          spots: [
+            {
+              id: "map-launch-a-01",
+              name: "A 包点",
+              zone: "A 包点",
+              x: 73.9, y: 41.5,
+              position: "A 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-launch-b-01",
+              name: "B 包点",
+              zone: "B 包点",
+              x: 41.8, y: 39.9,
+              position: "B 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-launch-atk-01",
+              name: "攻方出生点",
+              zone: "攻方出生点",
+              x: 62.2, y: 84.4,
+              position: "攻方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-launch-def-01",
+              name: "守方出生点",
+              zone: "守方出生点",
+              x: 50.4, y: 13,
+              position: "守方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 爆破：废弃办公室 ----------
@@ -367,7 +551,53 @@ const MAPS_DATA = {
           { shape: "rect", kind: "building", x: 28, y: 56, w: 44, h: 18, label: "下部外场" }
         ]
       },
-      modes: [ { modeId: "snd", spots: [] } ]
+      modes: [
+        {
+          modeId: "snd",
+          spots: [
+            {
+              id: "map-office-a-01",
+              name: "A 包点",
+              zone: "A 包点",
+              x: 78.7, y: 64.7,
+              position: "A 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-office-b-01",
+              name: "B 包点",
+              zone: "B 包点",
+              x: 31.3, y: 55,
+              position: "B 包点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-office-atk-01",
+              name: "攻方出生点",
+              zone: "攻方出生点",
+              x: 51.9, y: 8.2,
+              position: "攻方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-office-def-01",
+              name: "守方出生点",
+              zone: "守方出生点",
+              x: 58.1, y: 91.1,
+              position: "守方出生点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该分组的参考落点；具体架枪/交火位置待补充",
+              note: "占位点位，坐标与打法描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     }
   ]
 };
