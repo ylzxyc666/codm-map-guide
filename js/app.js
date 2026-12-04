@@ -6,20 +6,12 @@
  * 说明：纯原生 JS，不依赖框架与构建工具。
  * ============================================================ */
 
-// 点位类型元信息：标签文案与样式类
-const SPOT_TYPE_META = {
-  attack:               { label: "进攻位",       cls: "tag-attack" },
-  defense:              { label: "防守/架枪位", cls: "tag-defense" },
-  rotate:               { label: "转点路线",     cls: "tag-rotate" },
-  "spawn-advantage":    { label: "优活",         cls: "tag-spawn-adv" },
-  "spawn-disadvantage": { label: "劣活",         cls: "tag-spawn-dis" }
-};
-
-// 页面状态：当前筛选模式、搜索关键字、当前展开的点位 id
+// 页面状态：当前筛选模式、搜索关键字、当前展开的点位 id、详情页选中的热点阶段
 const state = {
   mode: "all",
   keyword: "",
-  openSpotId: null
+  openSpotId: null,
+  activePhase: "P1"
 };
 
 /* ---------- 工具函数 ---------- */
@@ -55,6 +47,22 @@ function allSpots(map) {
     section.spots.forEach((spot) => result.push({ spot, section }));
   });
   return result;
+}
+
+// 点位所属热点阶段键：zone 形如 "第 1 热点" → "P1"；非阶段点位返回 null
+function spotPhase(spot) {
+  const m = String(spot.zone || "").match(/第\s*(\d+)\s*热点/);
+  return m ? `P${m[1]}` : null;
+}
+
+// 一张地图是否含热点阶段点位（决定是否显示 P1–P4 按钮）
+function hasPhaseSpots(map) {
+  return allSpots(map).some((e) => spotPhase(e.spot) !== null);
+}
+
+// 当前阶段下的点位（保留所属分区）
+function phaseSpots(map, phase) {
+  return allSpots(map).filter((e) => spotPhase(e.spot) === phase);
 }
 
 // 按筛选条件得到地图列表
@@ -126,7 +134,7 @@ function renderList(view) {
 
 /* ---------- 渲染：实景地图查看器（图片底图 + 可缩放 + pin 叠加） ---------- */
 
-function renderMapViewer(map) {
+function renderMapViewer(map, entries) {
   const wrap = document.createElement("div");
   wrap.className = "map-viewer";
 
@@ -165,12 +173,11 @@ function renderMapViewer(map) {
 
   const pinLayer = document.createElement("div");
   pinLayer.className = "pin-layer";
-  allSpots(map).forEach((entry, index) => {
+  entries.forEach((entry, index) => {
     const { spot } = entry;
-    const meta = SPOT_TYPE_META[spot.type] || { cls: "" };
     const active = state.openSpotId === spot.id;
     const pin = document.createElement("div");
-    pin.className = `pin ${meta.cls}${active ? " active" : ""}`;
+    pin.className = `pin${active ? " active" : ""}`;
     pin.dataset.spotId = spot.id;
     pin.style.left = `${spot.x}%`;
     pin.style.top = `${spot.y}%`;
@@ -234,7 +241,6 @@ function renderMapViewer(map) {
 // 渲染单个点位卡片：头行常显，正文仅展开时显示
 function renderSpotCard(entry, index) {
   const { spot } = entry;
-  const meta = SPOT_TYPE_META[spot.type] || { label: spot.type, cls: "" };
   const active = state.openSpotId === spot.id;
 
   const card = document.createElement("div");
@@ -250,7 +256,6 @@ function renderSpotCard(entry, index) {
   num.className = "spot-index";
   num.textContent = String(index + 1);
 
-  head.appendChild(makeTag(meta.label, meta.cls));
   if (spot.zone) {
     const zone = document.createElement("span");
     zone.className = "spot-zone";
@@ -317,40 +322,44 @@ function renderDetail(view, mapId) {
     <p>${escapeHtml(map.style)} · ${escapeHtml(map.description)}</p>
   `;
 
+  // 热点阶段筛选：仅含阶段点位的地图显示 P1–P4 按钮
+  const showPhase = hasPhaseSpots(map);
+  const phaseBar = document.createElement("div");
+  phaseBar.className = "phase-filters";
+  if (showPhase) {
+    ["P1", "P2", "P3", "P4"].forEach((phase) => {
+      const btn = document.createElement("button");
+      btn.className = `filter-btn phase-btn${state.activePhase === phase ? " active" : ""}`;
+      btn.type = "button";
+      btn.dataset.phase = phase;
+      btn.textContent = phase;
+      phaseBar.appendChild(btn);
+    });
+  }
+
+  // 当前阶段点位：热点图按阶段过滤，非阶段地图展示全部
+  const entries = showPhase ? phaseSpots(map, state.activePhase) : allSpots(map);
+
   // 实景地图查看器
   const schematicTitle = document.createElement("h3");
   schematicTitle.className = "block-title";
   schematicTitle.textContent = "地图实景图（点位标注，方位以实战为准）";
-  const schematic = renderMapViewer(map);
+  const schematic = renderMapViewer(map, entries);
 
-  // 点位列表：按模式分区
+  // 点位列表：与地图 pin 同序
   const list = document.createElement("div");
   list.className = "spot-list";
-
-  let spotIndex = 0; // 全局序号，与简图 pin 对应
-  map.modes.forEach((section) => {
-    const sectionEl = document.createElement("section");
-    sectionEl.className = "mode-section";
-
-    const title = document.createElement("h3");
-    title.textContent = modeName(section.modeId);
-    sectionEl.appendChild(title);
-
-    const spots = document.createElement("div");
-    spots.className = "spot-list";
-    section.spots.forEach((spot) => {
-      spots.appendChild(renderSpotCard({ spot, section }, spotIndex));
-      spotIndex += 1;
-    });
-    sectionEl.appendChild(spots);
-    list.appendChild(sectionEl);
+  entries.forEach((entry, i) => {
+    list.appendChild(renderSpotCard(entry, i));
   });
 
-  // 暂无点位时的空态提示
-  if (allSpots(map).length === 0) {
+  // 空态：地图无点位，或当前阶段暂未录入点位
+  if (entries.length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "点位待补充，后续经实战 / 同学试用核实后录入。";
+    empty.textContent = allSpots(map).length === 0
+      ? "点位待补充，后续经实战 / 同学试用核实后录入。"
+      : "该阶段点位待补充。";
     list.appendChild(empty);
   }
 
@@ -359,7 +368,9 @@ function renderDetail(view, mapId) {
   credit.className = "map-credit";
   credit.textContent = "地图图片素材来源于 CODM 官方，仅用于课程教学参考。";
 
-  view.append(back, header, schematicTitle, schematic, credit, list);
+  view.append(back, header);
+  if (showPhase) view.appendChild(phaseBar);
+  view.append(schematicTitle, schematic, credit, list);
 }
 
 /* ---------- 渲染：模式筛选按钮 ---------- */
@@ -413,6 +424,16 @@ function bindEvents() {
     render();
   });
 
+  // 详情页：阶段按钮切换（P1–P4）
+  document.getElementById("view").addEventListener("click", (e) => {
+    const phaseBtn = e.target.closest(".phase-btn");
+    if (phaseBtn) {
+      state.activePhase = phaseBtn.dataset.phase;
+      render();
+      return;
+    }
+  });
+
   // 详情页：点位头行展开 / 收起，或简图 pin 点击联动
   document.getElementById("view").addEventListener("click", (e) => {
     const head = e.target.closest(".spot-head");
@@ -433,8 +454,12 @@ function bindEvents() {
     location.hash = `/map/${card.dataset.mapId}`;
   });
 
-  // 路由变化时重新渲染
-  window.addEventListener("hashchange", render);
+  // 路由变化时重新渲染：回到列表或切换地图时，收起点位并回到默认阶段 P1
+  window.addEventListener("hashchange", () => {
+    state.openSpotId = null;
+    state.activePhase = "P1";
+    render();
+  });
 }
 
 /* ---------- 初始化 ---------- */

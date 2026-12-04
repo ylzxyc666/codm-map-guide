@@ -78,6 +78,14 @@ body {
   color: var(--accent);
 }
 
+/* 详情页热点阶段按钮组（P1–P4） */
+.phase-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
 .search-input {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -141,11 +149,6 @@ body {
 }
 
 .tag-mode { background: var(--accent-soft); color: var(--accent); }
-.tag-attack { background: rgba(216, 88, 88, 0.18); color: #ef8f8f; }
-.tag-defense { background: rgba(88, 148, 216, 0.18); color: #8fbcef; }
-.tag-rotate { background: rgba(120, 180, 120, 0.18); color: #9fd69f; }
-.tag-spawn-adv { background: rgba(232, 163, 61, 0.2); color: var(--accent); }
-.tag-spawn-dis { background: rgba(150, 150, 160, 0.2); color: #c2c6cf; }
 
 /* ===== 详情页 ===== */
 .detail-back {
@@ -356,6 +359,7 @@ body {
   height: 16px;
   border-radius: 50%;
   border: 1.5px solid #101216;
+  background: var(--accent);
 }
 
 .pin-num {
@@ -365,12 +369,6 @@ body {
   font-weight: 700;
   pointer-events: none;
 }
-
-.pin.tag-attack .pin-dot    { background: #ef8f8f; }
-.pin.tag-defense .pin-dot   { background: #8fbcef; }
-.pin.tag-rotate .pin-dot    { background: #9fd69f; }
-.pin.tag-spawn-adv .pin-dot { background: var(--accent); }
-.pin.tag-spawn-dis .pin-dot { background: #c2c6cf; }
 
 .pin.active .pin-dot { box-shadow: 0 0 0 2px var(--text); }
 
