@@ -61,6 +61,7 @@ mini program/
 |---|---|
 | `modeId` | 本批一图只归属一个模式：`hardpoint` 热点战 / `snd` 爆破 |
 | `image` | 详情页底图相对路径（`assets/maps/` 下裁剪压缩后的俯瞰图） |
+| `zones` | 热点区域多边形：`[{ phase: "P1", points: [[x,y], ...] }]`，百分比坐标；用 `tools/annotate.html` 描点后回填，页面上全部淡显、当前阶段高亮 |
 | `schematic.regions` | 旧 SVG 简图方案的遗留兜底数据：`rect` / `ellipse` / `polygon` 形状与区域标签，当前详情页不再渲染 |
 
 **点位级**

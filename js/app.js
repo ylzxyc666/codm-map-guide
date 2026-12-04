@@ -132,6 +132,29 @@ function renderList(view) {
   view.appendChild(grid);
 }
 
+/* ---------- 渲染：热点区域 SVG 叠加层 ---------- */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+// 把地图 zones（[{ phase, points:[[x,y],...] }]）画成多边形；
+// 全部淡显，与当前 activePhase 一致的那块高亮。无区域数据时返回空 SVG。
+function renderZoneLayer(map) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "zone-layer");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  (map.zones || []).forEach((zone) => {
+    if (!zone.points || zone.points.length < 3) return;
+    const poly = document.createElementNS(SVG_NS, "polygon");
+    poly.setAttribute("points", zone.points.map((p) => `${p[0]},${p[1]}`).join(" "));
+    poly.setAttribute("class", `zone-poly${zone.phase === state.activePhase ? " active" : ""}`);
+    svg.appendChild(poly);
+  });
+
+  return svg;
+}
+
 /* ---------- 渲染：实景地图查看器（图片底图 + 可缩放 + pin 叠加） ---------- */
 
 function renderMapViewer(map, entries) {
@@ -171,6 +194,9 @@ function renderMapViewer(map, entries) {
   img.alt = `${map.name} 俯瞰图`;
   img.draggable = false;
 
+  // 热点区域叠加层：所有阶段区域淡显，当前选中阶段高亮
+  const zoneLayer = renderZoneLayer(map);
+
   const pinLayer = document.createElement("div");
   pinLayer.className = "pin-layer";
   entries.forEach((entry, index) => {
@@ -190,7 +216,7 @@ function renderMapViewer(map, entries) {
     pinLayer.appendChild(pin);
   });
 
-  canvas.append(img, pinLayer);
+  canvas.append(img, zoneLayer, pinLayer);
   wrap.append(bar, canvas);
 
   // 缩放与平移状态（进入详情时重置）

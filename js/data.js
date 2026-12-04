@@ -29,6 +29,9 @@ const MAPS_DATA = {
       // 本批名单一图只归属一个模式；用于列表筛选与卡片标注
       modeId: "hardpoint",
 
+      // 热点区域多边形：[{ phase: "P1", points: [[x,y], ...] }]，百分比坐标；用 tools/annotate.html 描点后回填
+      zones: [],
+
       // 遗留自绘区域数据（旧 SVG 简图方案保留作兜底）；当前详情页以实景俯瞰图为底图。
       schematic: {
         regions: [
