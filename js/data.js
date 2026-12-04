@@ -136,7 +136,63 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "path", cx: 28, cy: 84, rx: 18, ry: 10, label: "左下弧路" }
         ]
       },
-      modes: [ { modeId: "hardpoint", spots: [] } ]
+      modes: [
+        {
+          modeId: "hardpoint",
+          spots: [
+            {
+              id: "map-training-hp-01",
+              name: "正中开局抢点位",
+              zone: "第 1 热点",
+              x: 49.9, y: 55,
+              position: "第一个热点位于地图正中，双方到达时间相同",
+              purpose: "开局抢先占据点内，侧边扔震撼弹压制进点敌人，为队友进点排隐患",
+              note: "点内防守躲四角，防中路机枪/狙；破点可跳一侧箱子居高临下；社区口径待实战核实",
+              verified: false
+            },
+            {
+              id: "map-training-hp-02",
+              name: "油桶掩体防守位",
+              zone: "第 2 热点",
+              x: 77.9, y: 17.7,
+              position: "第二个热点旁油桶掩体处",
+              purpose: "借油桶遮挡防守门洞及右路来敌；需队友分工一人守小屋、一人守中右路",
+              note: "侧屋冲出的敌人是最大威胁；破点可从中路箱子跳小屋夹攻；待实战核实",
+              verified: false
+            },
+            {
+              id: "map-training-hp-03",
+              name: "集装箱闪身点位",
+              zone: "第 3 热点",
+              x: 23, y: 47,
+              position: "第三个热点围绕大集装箱",
+              purpose: "依托集装箱打闪身枪；留意两侧、中路、上方窗口及集装箱顶，顶上需留人",
+              note: "提前布置防爆防投掷物；破点用投掷物骚扰并抢集装箱高处；待实战核实",
+              verified: false
+            },
+            {
+              id: "map-training-hp-04",
+              name: "车阵门柱架枪位",
+              zone: "第 4 热点",
+              x: 76.6, y: 57.5,
+              position: "第四个热点多车区域，门柱位置",
+              purpose: "用车作掩体，门柱架机枪压制中路敌人；优先清掉对方门柱机枪",
+              note: "破点可用集束炸弹；短枪可主动出击由队友掩护补枪；待实战核实",
+              verified: false
+            },
+            {
+              id: "map-training-hp-05",
+              name: "末点门洞防守位",
+              zone: "第 5 热点",
+              x: 30.9, y: 72.7,
+              position: "最后一个热点的门洞及两侧位置",
+              purpose: "开局即拼连杀奖励；守好门洞，可蹲守从门洞出来的敌人",
+              note: "破点可利用可翻越围墙打突袭；待实战核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 热点战：山景别墅 ----------
@@ -166,7 +222,63 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "cover", cx: 80, cy: 54, rx: 7, ry: 6 }
         ]
       },
-      modes: [ { modeId: "hardpoint", spots: [] } ]
+      modes: [
+        {
+          modeId: "hardpoint",
+          spots: [
+            {
+              id: "map-villa-hp-01",
+              name: "环形喷泉占点位",
+              zone: "第 1 热点",
+              x: 48.9, y: 21.3,
+              position: "环形喷泉/中央开阔广场",
+              purpose: "开阔地占点，注意四周出口与各方向架枪，借雕塑/车辆掩体推进",
+              note: "资料多为爆破/据点口径，挂靠热点区域；落点与打法待实战核实",
+              verified: false
+            },
+            {
+              id: "map-villa-hp-02",
+              name: "中右房间卡点位",
+              zone: "第 2 热点",
+              x: 65.8, y: 51.2,
+              position: "中部连片房间群偏右",
+              purpose: "依托房间卡点，盯守门口与窗口，支援中路进出",
+              note: "通用架枪位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-villa-hp-03",
+              name: "左侧房区卡点位",
+              zone: "第 3 热点",
+              x: 8, y: 51.3,
+              position: "左侧突出房内凹处",
+              purpose: "防守从中路绕后的敌人，卡住通往出生点的侧路",
+              note: "通用架枪位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-villa-hp-04",
+              name: "泳池温泉埋伏位",
+              zone: "第 4 热点",
+              x: 79.6, y: 77.3,
+              position: "右下泳池/温泉水区",
+              purpose: "利用水中视野死角潜伏突袭；水区移速变慢，适合突击短枪",
+              note: "注意周边突破口；通用点位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-villa-hp-05",
+              name: "中央通道交火位",
+              zone: "第 5 热点",
+              x: 49.1, y: 50,
+              position: "中部房间群与通道交汇处",
+              purpose: "通道交汇易交火，留意各出口，可提前投掷物压制",
+              note: "通用点位挂靠，待实战核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 热点战：雪山之巅 ----------
@@ -195,7 +307,53 @@ const MAPS_DATA = {
           { shape: "ellipse", kind: "cover", cx: 32, cy: 74, rx: 5, ry: 5, label: "油罐" }
         ]
       },
-      modes: [ { modeId: "hardpoint", spots: [] } ]
+      modes: [
+        {
+          modeId: "hardpoint",
+          spots: [
+            {
+              id: "map-snowpeak-hp-01",
+              name: "机房二楼走廊位",
+              zone: "第 1 热点",
+              x: 47.4, y: 46.7,
+              position: "中部大横楼机房二楼走廊",
+              purpose: "内场枢纽，进可入内场、退可压制外走道；建议队友配合、带绊雷封路",
+              note: "防二楼长枪卡点；通用点位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-snowpeak-hp-02",
+              name: "左侧外走道卡点",
+              zone: "第 2 热点",
+              x: 23.6, y: 48.7,
+              position: "左侧外场走道，矮墙掩体处",
+              purpose: "借矮墙掩体卡住狭窄走道，压制正面来敌",
+              note: "注意高处与山体后敌人；通用点位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-snowpeak-hp-03",
+              name: "厂房房间近战位",
+              zone: "第 3 热点",
+              x: 52.3, y: 69.3,
+              position: "下部右侧厂房/房间内",
+              purpose: "室内短枪/喷子发挥空间大；注意楼梯口与二楼卡点，可提前扔雷/绊雷",
+              note: "通用点位挂靠，待实战核实",
+              verified: false
+            },
+            {
+              id: "map-snowpeak-hp-04",
+              name: "边缘高台架枪位",
+              zone: "第 4 热点",
+              x: 58.8, y: 31.2,
+              position: "右上边缘平台/高台",
+              purpose: "提前压制来犯敌人，借墙壁掩体灵活架点",
+              note: "注意被对面反架；通用点位挂靠，待实战核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 热点战：生态圈 ----------
@@ -224,7 +382,53 @@ const MAPS_DATA = {
           { shape: "rect", kind: "building", x: 42, y: 64, w: 16, h: 18, label: "下部收窄" }
         ]
       },
-      modes: [ { modeId: "hardpoint", spots: [] } ]
+      modes: [
+        {
+          modeId: "hardpoint",
+          spots: [
+            {
+              id: "map-biosphere-hp-01",
+              name: "第 1 热点占位点位",
+              zone: "第 1 热点",
+              x: 46.1, y: 48.8,
+              position: "该热点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该热点的参考落点，具体架枪/交火位置待补充",
+              note: "占位点位，公开图文攻略不足，坐标与描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-biosphere-hp-02",
+              name: "第 2 热点占位点位",
+              zone: "第 2 热点",
+              x: 52.6, y: 34.6,
+              position: "该热点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该热点的参考落点，具体架枪/交火位置待补充",
+              note: "占位点位，公开图文攻略不足，坐标与描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-biosphere-hp-03",
+              name: "第 3 热点占位点位",
+              zone: "第 3 热点",
+              x: 41.6, y: 67.8,
+              position: "该热点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该热点的参考落点，具体架枪/交火位置待补充",
+              note: "占位点位，公开图文攻略不足，坐标与描述待实战/同学试用核实",
+              verified: false
+            },
+            {
+              id: "map-biosphere-hp-04",
+              name: "第 4 热点占位点位",
+              zone: "第 4 热点",
+              x: 67, y: 48.6,
+              position: "该热点区域内（占位落点，坐标待实战核实）",
+              purpose: "作为该热点的参考落点，具体架枪/交火位置待补充",
+              note: "占位点位，公开图文攻略不足，坐标与描述待实战/同学试用核实",
+              verified: false
+            }
+          ]
+        }
+      ]
     },
 
     // ---------- 爆破：滨海酒镇 ----------
