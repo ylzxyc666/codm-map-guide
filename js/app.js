@@ -15,9 +15,6 @@ const SPOT_TYPE_META = {
   "spawn-disadvantage": { label: "劣活",         cls: "tag-spawn-dis" }
 };
 
-// SVG 命名空间（创建 SVG 元素时必须使用）
-const SVG_NS = "http://www.w3.org/2000/svg";
-
 // 页面状态：当前筛选模式、搜索关键字、当前展开的点位 id
 const state = {
   mode: "all",
@@ -127,93 +124,108 @@ function renderList(view) {
   view.appendChild(grid);
 }
 
-/* ---------- 渲染：自绘简图（SVG） ---------- */
+/* ---------- 渲染：实景地图查看器（图片底图 + 可缩放 + pin 叠加） ---------- */
 
-// 创建 SVG 文本节点
-function svgText(x, y, text, cls) {
-  const el = document.createElementNS(SVG_NS, "text");
-  el.setAttribute("x", x);
-  el.setAttribute("y", y);
-  el.setAttribute("class", cls || "svg-text");
-  el.textContent = text;
-  return el;
-}
-
-// 渲染地图简图：区域色块 + 可点击点位 pin
-function renderSchematic(map) {
+function renderMapViewer(map) {
   const wrap = document.createElement("div");
-  wrap.className = "schematic";
+  wrap.className = "map-viewer";
 
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", `${map.name} 点位简图（自绘示意）`);
-  svg.classList.add("map-svg");
+  // 顶部缩放工具栏
+  const bar = document.createElement("div");
+  bar.className = "map-toolbar";
+  const btnOut = document.createElement("button");
+  btnOut.className = "zoom-btn";
+  btnOut.type = "button";
+  btnOut.textContent = "−";
+  btnOut.title = "缩小";
+  const zoomLabel = document.createElement("span");
+  zoomLabel.className = "zoom-label";
+  zoomLabel.textContent = "100%";
+  const btnIn = document.createElement("button");
+  btnIn.className = "zoom-btn";
+  btnIn.type = "button";
+  btnIn.textContent = "＋";
+  btnIn.title = "放大";
+  const btnReset = document.createElement("button");
+  btnReset.className = "zoom-btn";
+  btnReset.type = "button";
+  btnReset.textContent = "重置";
+  btnReset.title = "重置视图";
+  bar.append(btnOut, zoomLabel, btnIn, btnReset);
 
-  // 区域色块与区域标签
-  (map.schematic?.regions || []).forEach((region) => {
-    let shape;
-    let cx;
-    let cy;
+  // 可平移画布：图片与 pin 层一同随缩放 / 平移
+  const canvas = document.createElement("div");
+  canvas.className = "map-canvas";
 
-    if (region.shape === "ellipse") {
-      shape = document.createElementNS(SVG_NS, "ellipse");
-      shape.setAttribute("cx", region.cx);
-      shape.setAttribute("cy", region.cy);
-      shape.setAttribute("rx", region.rx);
-      shape.setAttribute("ry", region.ry);
-      cx = region.cx;
-      cy = region.cy;
-    } else if (region.shape === "polygon") {
-      // 多边形外轮廓：points 为 0–100 坐标串，如 "10,20 30,40 ..."
-      shape = document.createElementNS(SVG_NS, "polygon");
-      shape.setAttribute("points", region.points);
-      // 外轮廓标签位置可单独指定，缺省不打标
-      cx = region.labelX;
-      cy = region.labelY;
-    } else {
-      shape = document.createElementNS(SVG_NS, "rect");
-      shape.setAttribute("x", region.x);
-      shape.setAttribute("y", region.y);
-      shape.setAttribute("width", region.w);
-      shape.setAttribute("height", region.h);
-      cx = region.x + region.w / 2;
-      cy = region.y + region.h / 2;
-    }
-    shape.setAttribute("class", `region region-${region.kind}`);
-    svg.appendChild(shape);
+  const img = document.createElement("img");
+  img.className = "map-img";
+  img.src = map.image;
+  img.alt = `${map.name} 俯瞰图`;
+  img.draggable = false;
 
-    if (region.label && cx != null && cy != null) {
-      svg.appendChild(svgText(cx, cy, region.label, "region-label"));
-    }
-  });
-
-  // 点位 pin（序号与下方列表顺序一致）
+  const pinLayer = document.createElement("div");
+  pinLayer.className = "pin-layer";
   allSpots(map).forEach((entry, index) => {
     const { spot } = entry;
     const meta = SPOT_TYPE_META[spot.type] || { cls: "" };
     const active = state.openSpotId === spot.id;
-
-    const pin = document.createElementNS(SVG_NS, "g");
-    pin.setAttribute("class", `pin ${meta.cls}${active ? " active" : ""}`);
+    const pin = document.createElement("div");
+    pin.className = `pin ${meta.cls}${active ? " active" : ""}`;
     pin.dataset.spotId = spot.id;
-
-    const circle = document.createElementNS(SVG_NS, "circle");
-    circle.setAttribute("cx", spot.x);
-    circle.setAttribute("cy", spot.y);
-    circle.setAttribute("r", 3.4);
-    pin.appendChild(circle);
-
-    pin.appendChild(svgText(spot.x, spot.y, String(index + 1), "pin-num"));
-
-    const title = document.createElementNS(SVG_NS, "title");
-    title.textContent = `${index + 1}. ${spot.name}`;
-    pin.appendChild(title);
-
-    svg.appendChild(pin);
+    pin.style.left = `${spot.x}%`;
+    pin.style.top = `${spot.y}%`;
+    const dot = document.createElement("span");
+    dot.className = "pin-dot";
+    const num = document.createElement("span");
+    num.className = "pin-num";
+    num.textContent = String(index + 1);
+    pin.append(dot, num);
+    pinLayer.appendChild(pin);
   });
 
-  wrap.appendChild(svg);
+  canvas.append(img, pinLayer);
+  wrap.append(bar, canvas);
+
+  // 缩放与平移状态（进入详情时重置）
+  let zoom = 1, panX = 0, panY = 0;
+  const apply = () => {
+    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+  };
+  const setZoom = (next) => {
+    zoom = Math.min(3, Math.max(1, next));
+    apply();
+  };
+
+  btnIn.addEventListener("click", () => setZoom(zoom + 0.25));
+  btnOut.addEventListener("click", () => setZoom(zoom - 0.25));
+  btnReset.addEventListener("click", () => { zoom = 1; panX = 0; panY = 0; apply(); });
+
+  // 滚轮缩放
+  wrap.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    setZoom(zoom + (e.deltaY < 0 ? 0.15 : -0.15));
+  }, { passive: false });
+
+  // 拖拽平移（点在 pin 或工具栏上时不触发）
+  let dragging = false, startX = 0, startY = 0;
+  wrap.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".pin") || e.target.closest(".map-toolbar")) return;
+    dragging = true;
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+    wrap.setPointerCapture(e.pointerId);
+  });
+  wrap.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+    apply();
+  });
+  const endDrag = () => { dragging = false; };
+  wrap.addEventListener("pointerup", endDrag);
+  wrap.addEventListener("pointercancel", endDrag);
+
   return wrap;
 }
 
@@ -305,11 +317,11 @@ function renderDetail(view, mapId) {
     <p>${escapeHtml(map.style)} · ${escapeHtml(map.description)}</p>
   `;
 
-  // 简图区域
+  // 实景地图查看器
   const schematicTitle = document.createElement("h3");
   schematicTitle.className = "block-title";
-  schematicTitle.textContent = "点位简图（自绘示意，方位以实战为准）";
-  const schematic = renderSchematic(map);
+  schematicTitle.textContent = "地图实景图（点位标注，方位以实战为准）";
+  const schematic = renderMapViewer(map);
 
   // 点位列表：按模式分区
   const list = document.createElement("div");
@@ -342,7 +354,12 @@ function renderDetail(view, mapId) {
     list.appendChild(empty);
   }
 
-  view.append(back, header, schematicTitle, schematic, list);
+  // 素材来源声明
+  const credit = document.createElement("p");
+  credit.className = "map-credit";
+  credit.textContent = "地图图片素材来源于 CODM 官方，仅用于课程教学参考。";
+
+  view.append(back, header, schematicTitle, schematic, credit, list);
 }
 
 /* ---------- 渲染：模式筛选按钮 ---------- */

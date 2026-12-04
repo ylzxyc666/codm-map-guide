@@ -3,12 +3,11 @@
  * ------------------------------------------------------------
  * 说明：
  * - 数据与视图分离：本文件只提供数据，渲染逻辑见 app.js。
- * - 当前为骨架阶段，先以「核弹小镇」一张图跑通自绘简图 +
- *   可点击点位 + 下方互斥展开的交互；其余地图在 P2 阶段补充。
+ * - 详情页以实景俯瞰图为底图，点位 pin 按 0–100 百分比坐标叠加；
+ *   缩放 / 平移与点位列表双向高亮联动，渲染逻辑见 app.js。
  * - 点位描述为社区口径整理，verified=false 表示尚待实战 /
  *   同学试用核实，正式定稿前不要当作确认结论。
- * - 简图为自绘示意，不使用官方地图截图；坐标 x/y 为 0–100
- *   的百分比相对位置，对应 SVG viewBox 100×100。
+ * - 地图图片素材来源于 CODM 官方，仅用于课程教学参考。
  * ============================================================ */
 
 const MAPS_DATA = {
@@ -22,16 +21,15 @@ const MAPS_DATA = {
     {
       id: "map-nuketown",
       name: "核弹小镇",
+      image: "assets/maps/map-nuketown.jpg",
       size: "small",
       style: "小型对称三线小镇",
       description:
-        "经典对称小镇：左右两栋主房隔中部环岛对峙，环岛内以车辆作为掩体，顶部与底部各有一条突出通路。简图依据本地参考俯视图自绘示意。",
+        "经典对称小镇：左右两栋主房隔中部环岛对峙，环岛内以车辆作为掩体，顶部与底部各有一条突出通路。",
       // 本批名单一图只归属一个模式；用于列表筛选与卡片标注
       modeId: "hardpoint",
 
-      // 自绘简图：viewBox 固定 100×100，区域按相对坐标摆放；
-      // 第一项 polygon 为贴合影俯视图的外轮廓垫底，其后为内部大区色块。
-      // 轮廓依据本地参考剪影自绘示意，不使用官方截图。
+      // 遗留自绘区域数据（旧 SVG 简图方案保留作兜底）；当前详情页以实景俯瞰图为底图。
       schematic: {
         regions: [
           { shape: "polygon", kind: "outline",
@@ -118,9 +116,10 @@ const MAPS_DATA = {
     {
       id: "map-training",
       name: "攻坚训练场",
+      image: "assets/maps/map-training.jpg",
       size: "medium",
       style: "纵向长条训练场",
-      description: "顶部小建筑、右上房间，中部与下部各一道横楼横贯，左下接弧形道路。简图依参考俯视图自绘示意。",
+      description: "顶部小建筑、右上房间，中部与下部各一道横楼横贯，左下接弧形道路。",
       modeId: "hardpoint",
       schematic: {
         regions: [
@@ -140,9 +139,10 @@ const MAPS_DATA = {
     {
       id: "map-villa",
       name: "山景别墅",
+      image: "assets/maps/map-villa.jpg",
       size: "medium",
       style: "横向别墅庭院",
-      description: "顶部同心圆环形喷泉，中部连片房间群，左下突出房，右下两处椭圆泳池/温泉。简图依参考俯视图自绘示意。",
+      description: "顶部同心圆环形喷泉，中部连片房间群，左下突出房，右下两处椭圆泳池/温泉。",
       modeId: "hardpoint",
       schematic: {
         regions: [
@@ -162,9 +162,10 @@ const MAPS_DATA = {
     {
       id: "map-snowpeak",
       name: "雪山之巅",
+      image: "assets/maps/map-snowpeak.jpg",
       size: "large",
       style: "竖长雪山据点",
-      description: "顶部小块，中部一道大横楼，下部左右双房，左下油罐圆，外围为可作战范围。简图依参考俯视图自绘示意。",
+      description: "顶部小块，中部一道大横楼，下部左右双房，左下油罐圆，外围为可作战范围。",
       modeId: "hardpoint",
       schematic: {
         regions: [
@@ -184,9 +185,10 @@ const MAPS_DATA = {
     {
       id: "map-biosphere",
       name: "生态圈",
+      image: "assets/maps/map-biosphere.jpg",
       size: "medium",
       style: "竖长窄形生态园区",
-      description: "顶部窄条入口，中上部左右房间夹中路，中部错落建筑，右侧椭圆掩体，下部逐渐收窄。简图依参考俯视图自绘示意。",
+      description: "顶部窄条入口，中上部左右房间夹中路，中部错落建筑，右侧椭圆掩体，下部逐渐收窄。",
       modeId: "hardpoint",
       schematic: {
         regions: [
@@ -206,9 +208,10 @@ const MAPS_DATA = {
     {
       id: "map-winetown",
       name: "滨海酒镇",
+      image: "assets/maps/map-winetown.jpg",
       size: "medium",
       style: "横向城镇巷战",
-      description: "左上突出房，中部多块室内包点，右侧连片建筑群，右下斜切角。简图依参考俯视图自绘示意。",
+      description: "左上突出房，中部多块室内包点，右侧连片建筑群，右下斜切角。",
       modeId: "snd",
       schematic: {
         regions: [
@@ -227,9 +230,10 @@ const MAPS_DATA = {
     {
       id: "map-tunis",
       name: "突尼斯",
+      image: "assets/maps/map-tunis.jpg",
       size: "medium",
       style: "近方形中东城镇",
-      description: "顶部突出小块，左右房间夹中路，右下一处椭圆掩体，左侧外伸小块。简图依参考俯视图自绘示意。",
+      description: "顶部突出小块，左右房间夹中路，右下一处椭圆掩体，左侧外伸小块。",
       modeId: "snd",
       schematic: {
         regions: [
@@ -249,9 +253,10 @@ const MAPS_DATA = {
     {
       id: "map-gunfire",
       name: "枪火战区",
+      image: "assets/maps/map-gunfire.jpg",
       size: "medium",
       style: "开阔工业废墟",
-      description: "中部一片大空地，右上建筑块，右下长条房，左下小块。简图依参考俯视图自绘示意（本站收录于爆破板块）。",
+      description: "中部一片大空地，右上建筑块，右下长条房，左下小块。（本站收录于爆破板块）。",
       modeId: "snd",
       schematic: {
         regions: [
@@ -270,9 +275,10 @@ const MAPS_DATA = {
     {
       id: "map-launch",
       name: "发射基地",
+      image: "assets/maps/map-launch.jpg",
       size: "large",
       style: "近方形发射场区",
-      description: "顶部多房间，左中方房，右侧一座弧形大厅，中部圆台，底部竖楼，散布多个小圆掩体。简图依参考俯视图自绘示意。",
+      description: "顶部多房间，左中方房，右侧一座弧形大厅，中部圆台，底部竖楼，散布多个小圆掩体。",
       modeId: "snd",
       schematic: {
         regions: [
@@ -292,9 +298,10 @@ const MAPS_DATA = {
     {
       id: "map-office",
       name: "废弃办公室",
+      image: "assets/maps/map-office.jpg",
       size: "medium",
       style: "纵向办公楼废墟",
-      description: "顶部两块小房，中部左右房间夹中庭大方块，右侧一列房，下部一块外场大块，左侧外伸一块。简图依参考俯视图自绘示意。",
+      description: "顶部两块小房，中部左右房间夹中庭大方块，右侧一列房，下部一块外场大块，左侧外伸一块。",
       modeId: "snd",
       schematic: {
         regions: [
@@ -310,3 +317,4 @@ const MAPS_DATA = {
     }
   ]
 };
+

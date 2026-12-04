@@ -239,59 +239,6 @@ body {
   margin: 20px 0 10px;
 }
 
-.schematic {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 12px;
-  margin: 0 auto 24px;
-  max-width: 560px;
-}
-
-.map-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: #101216;
-  border-radius: 8px;
-}
-
-.region { stroke: var(--line); stroke-width: 0.6; }
-.region-building { fill: #333a45; }
-.region-cover    { fill: #3a3325; }
-.region-path     { fill: #262b33; }
-.region-outline  { fill: #1b2027; stroke: var(--line); stroke-width: 0.9; stroke-dasharray: 2.2 1.6; }
-
-.region-label {
-  fill: var(--text-dim);
-  font-size: 3.4px;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-
-/* 点位 pin */
-.pin { cursor: pointer; }
-.pin circle { stroke: #101216; stroke-width: 0.8; }
-.pin-num {
-  fill: #fff;
-  font-size: 3.4px;
-  font-weight: 700;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-
-.pin.tag-attack circle             { fill: #ef8f8f; }
-.pin.tag-defense circle            { fill: #8fbcef; }
-.pin.tag-rotate circle             { fill: #9fd69f; }
-.pin.tag-spawn-adv circle          { fill: var(--accent); }
-.pin.tag-spawn-dis circle          { fill: #c2c6cf; }
-
-.pin.active circle {
-  stroke: var(--text);
-  stroke-width: 1.4;
-}
-
 /* ===== 点位卡片：互斥展开 ===== */
 .spot-card.active {
   border-color: var(--accent);
@@ -339,6 +286,99 @@ body {
   color: var(--text-dim);
   text-align: center;
   padding: 60px 0;
+}
+
+/* ===== 实景地图查看器 ===== */
+.map-viewer {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 0 auto 16px;
+  max-width: 720px;
+  overflow: hidden;
+}
+
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.zoom-btn {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.zoom-btn:hover { border-color: var(--accent); }
+
+.zoom-label {
+  color: var(--text-dim);
+  font-size: 13px;
+  min-width: 48px;
+  text-align: center;
+}
+
+.map-canvas {
+  position: relative;
+  width: 100%;
+  transform-origin: 0 0;
+}
+
+/* 实景图暗色换色：压暗、降饱和，适配站点暗色主题 */
+.map-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0.72) contrast(1.06) saturate(0.7);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pin-layer { position: absolute; inset: 0; }
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid #101216;
+}
+
+.pin-num {
+  position: absolute;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.pin.tag-attack .pin-dot    { background: #ef8f8f; }
+.pin.tag-defense .pin-dot   { background: #8fbcef; }
+.pin.tag-rotate .pin-dot    { background: #9fd69f; }
+.pin.tag-spawn-adv .pin-dot { background: var(--accent); }
+.pin.tag-spawn-dis .pin-dot { background: #c2c6cf; }
+
+.pin.active .pin-dot { box-shadow: 0 0 0 2px var(--text); }
+
+.map-credit {
+  color: var(--text-dim);
+  font-size: 12px;
+  max-width: 720px;
+  margin: 0 auto 24px;
 }
 
 /* ===== 页脚 ===== */
