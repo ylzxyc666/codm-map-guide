@@ -61,7 +61,7 @@ mini program/
 |---|---|
 | `modeId` | 本批一图只归属一个模式：`hardpoint` 热点战 / `snd` 爆破 |
 | `image` | 详情页底图相对路径（`assets/maps/` 下裁剪压缩后的俯瞰图） |
-| `zones` | 热点区域多边形：`[{ phase: "P1", points: [[x,y], ...] }]`，百分比坐标；用 `tools/annotate.html` 描点后回填，页面上全部淡显、当前阶段高亮 |
+| `zones` | 区域多边形：`[{ phase, points: [[x,y], ...] }]`，百分比坐标；热点 `phase=P1..Pn`，爆破 `phase=A/B/ATK/DEF`；用 `tools/annotate.html` 描点后回填，热点全部淡显、当前阶段高亮，爆破全淡显 |
 | `schematic.regions` | 旧 SVG 简图方案的遗留兜底数据：`rect` / `ellipse` / `polygon` 形状与区域标签，当前详情页不再渲染 |
 
 **点位级**
@@ -69,7 +69,7 @@ mini program/
 | 字段 | 说明 |
 |---|---|
 | `type` | `attack` 进攻位 / `defense` 防守架枪位 / `rotate` 转点 / `spawn-advantage` 优活 / `spawn-disadvantage` 劣活 |
-| `zone` | 对应热点阶段或区域（复活点条目填写） |
+| `zone` | 热点填「第 N 热点」；爆破填「A 包点 / B 包点 / 攻方出生点 / 守方出生点」，用于分区平铺 |
 | `position` | 位置与相对方位描述 |
 | `purpose` | 该点位的攻守用途 |
 | `note` | 注意事项或风险提示 |

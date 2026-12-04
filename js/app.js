@@ -49,20 +49,42 @@ function allSpots(map) {
   return result;
 }
 
+// 爆破图分区：顺序与分区标题文案；key 用于区域 zones.phase 与分组归属
+const SND_GROUPS = [
+  { key: "A",   label: "A 包点" },
+  { key: "B",   label: "B 包点" },
+  { key: "ATK", label: "攻方出生点" },
+  { key: "DEF", label: "守方出生点" }
+];
+
 // 点位所属热点阶段键：zone 形如 "第 1 热点" → "P1"；非阶段点位返回 null
 function spotPhase(spot) {
   const m = String(spot.zone || "").match(/第\s*(\d+)\s*热点/);
   return m ? `P${m[1]}` : null;
 }
 
-// 一张地图是否含热点阶段点位（决定是否显示 P1–P4 按钮）
-function hasPhaseSpots(map) {
-  return allSpots(map).some((e) => spotPhase(e.spot) !== null);
+// 热点图实际出现的阶段键（P1..Pn），按序号排序；综合点位与区域数据
+function mapPhases(map) {
+  const set = new Set();
+  allSpots(map).forEach((e) => {
+    const p = spotPhase(e.spot);
+    if (p) set.add(p);
+  });
+  (map.zones || []).forEach((z) => {
+    if (/^P\d+$/.test(z.phase)) set.add(z.phase);
+  });
+  return [...set].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 }
 
 // 当前阶段下的点位（保留所属分区）
 function phaseSpots(map, phase) {
   return allSpots(map).filter((e) => spotPhase(e.spot) === phase);
+}
+
+// 爆破点位归属分组键：zone 文案与 SND_GROUPS.label 匹配，未匹配返回 null
+function sndGroupKey(spot) {
+  const g = SND_GROUPS.find((g) => spot.zone === g.label);
+  return g ? g.key : null;
 }
 
 // 按筛选条件得到地图列表
@@ -148,7 +170,9 @@ function renderZoneLayer(map) {
     if (!zone.points || zone.points.length < 3) return;
     const poly = document.createElementNS(SVG_NS, "polygon");
     poly.setAttribute("points", zone.points.map((p) => `${p[0]},${p[1]}`).join(" "));
-    poly.setAttribute("class", `zone-poly${zone.phase === state.activePhase ? " active" : ""}`);
+    // 仅热点图按当前阶段高亮；爆破图区域全部淡显
+    const active = map.modeId === "hardpoint" && zone.phase === state.activePhase;
+    poly.setAttribute("class", `zone-poly${active ? " active" : ""}`);
     svg.appendChild(poly);
   });
 
@@ -325,6 +349,37 @@ function renderSpotCard(entry, index) {
   return card;
 }
 
+// 爆破图列表：按 A 包点 / B 包点 / 攻方出生点 / 守方出生点分组平铺，空组不显示标题
+function renderSndList(list, entries) {
+  SND_GROUPS.forEach((group) => {
+    const groupEntries = entries.filter((e) => sndGroupKey(e.spot) === group.key);
+    if (groupEntries.length === 0) return;
+    const sectionEl = document.createElement("section");
+    sectionEl.className = "mode-section";
+    const title = document.createElement("h3");
+    title.textContent = group.label;
+    const spotsEl = document.createElement("div");
+    spotsEl.className = "spot-list";
+    groupEntries.forEach((e, i) => spotsEl.appendChild(renderSpotCard(e, i)));
+    sectionEl.append(title, spotsEl);
+    list.appendChild(sectionEl);
+  });
+
+  // 未归入上述分组的点位，收进“其他”兜底
+  const rest = entries.filter((e) => sndGroupKey(e.spot) === null);
+  if (rest.length > 0) {
+    const sectionEl = document.createElement("section");
+    sectionEl.className = "mode-section";
+    const title = document.createElement("h3");
+    title.textContent = "其他";
+    const spotsEl = document.createElement("div");
+    spotsEl.className = "spot-list";
+    rest.forEach((e, i) => spotsEl.appendChild(renderSpotCard(e, i)));
+    sectionEl.append(title, spotsEl);
+    list.appendChild(sectionEl);
+  }
+}
+
 /* ---------- 渲染：详情页 ---------- */
 
 function renderDetail(view, mapId) {
@@ -348,12 +403,16 @@ function renderDetail(view, mapId) {
     <p>${escapeHtml(map.style)} · ${escapeHtml(map.description)}</p>
   `;
 
-  // 热点阶段筛选：仅含阶段点位的地图显示 P1–P4 按钮
-  const showPhase = hasPhaseSpots(map);
+  // 热点图按实际出现的阶段生成 P1–Pn 按钮；爆破图不做阶段按钮
+  const isHardpoint = map.modeId === "hardpoint";
+  const phases = isHardpoint ? mapPhases(map) : [];
+  const showPhase = phases.length > 0;
+  if (showPhase && !phases.includes(state.activePhase)) state.activePhase = phases[0];
+
   const phaseBar = document.createElement("div");
   phaseBar.className = "phase-filters";
   if (showPhase) {
-    ["P1", "P2", "P3", "P4"].forEach((phase) => {
+    phases.forEach((phase) => {
       const btn = document.createElement("button");
       btn.className = `filter-btn phase-btn${state.activePhase === phase ? " active" : ""}`;
       btn.type = "button";
@@ -363,7 +422,7 @@ function renderDetail(view, mapId) {
     });
   }
 
-  // 当前阶段点位：热点图按阶段过滤，非阶段地图展示全部
+  // 当前阶段点位：热点图按阶段过滤；爆破图展示全部（下方按分组平铺）
   const entries = showPhase ? phaseSpots(map, state.activePhase) : allSpots(map);
 
   // 实景地图查看器
@@ -372,20 +431,27 @@ function renderDetail(view, mapId) {
   schematicTitle.textContent = "地图实景图（点位标注，方位以实战为准）";
   const schematic = renderMapViewer(map, entries);
 
-  // 点位列表：与地图 pin 同序
+  // 点位列表：热点按阶段平铺；爆破按 A/B/攻家/守家分组平铺
   const list = document.createElement("div");
   list.className = "spot-list";
-  entries.forEach((entry, i) => {
-    list.appendChild(renderSpotCard(entry, i));
-  });
+  if (isHardpoint) {
+    entries.forEach((entry, i) => {
+      list.appendChild(renderSpotCard(entry, i));
+    });
+  } else {
+    renderSndList(list, allSpots(map));
+  }
 
-  // 空态：地图无点位，或当前阶段暂未录入点位
-  if (entries.length === 0) {
+  // 空态：地图无点位，或热点当前阶段暂未录入点位
+  if (allSpots(map).length === 0) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = allSpots(map).length === 0
-      ? "点位待补充，后续经实战 / 同学试用核实后录入。"
-      : "该阶段点位待补充。";
+    empty.textContent = "点位待补充，后续经实战 / 同学试用核实后录入。";
+    list.appendChild(empty);
+  } else if (showPhase && entries.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "该阶段点位待补充。";
     list.appendChild(empty);
   }
 
@@ -450,7 +516,7 @@ function bindEvents() {
     render();
   });
 
-  // 详情页：阶段按钮切换（P1–P4）
+  // 详情页：热点阶段按钮切换（P1–Pn）
   document.getElementById("view").addEventListener("click", (e) => {
     const phaseBtn = e.target.closest(".phase-btn");
     if (phaseBtn) {

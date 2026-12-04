@@ -137,7 +137,7 @@
       </div>
 
       <div>
-        <label>当前正在标注的热点阶段</label>
+        <label>当前正在标注的区域分组</label>
         <div class="phase-row" id="phaseRow"></div>
       </div>
 
@@ -168,11 +168,25 @@
 (function () {
   "use strict";
 
-  var PHASES = ["P1", "P2", "P3", "P4"];
-  // annot[mapId][phase] = [[x, y], ...]，百分比坐标（0–100，保留 1 位小数）
+  // 热点阶段 P1–P5；爆破四组。key 写入导出 JSON，label 仅界面显示
+  var HP_GROUPS = [
+    { key: "P1", label: "P1" },
+    { key: "P2", label: "P2" },
+    { key: "P3", label: "P3" },
+    { key: "P4", label: "P4" },
+    { key: "P5", label: "P5" }
+  ];
+  var SND_GROUPS = [
+    { key: "A",   label: "A 包点" },
+    { key: "B",   label: "B 包点" },
+    { key: "ATK", label: "攻方出生点" },
+    { key: "DEF", label: "守方出生点" }
+  ];
+
+  // annot[mapId][key] = [[x, y], ...]，百分比坐标（0–100，保留 1 位小数）
   var annot = {};
   var currentMapId = null;
-  var currentPhase = "P1";
+  var currentKey = "P1";
 
   var mapSelect = document.getElementById("mapSelect");
   var phaseRow = document.getElementById("phaseRow");
@@ -182,15 +196,20 @@
   var exportBox = document.getElementById("exportBox");
   var SVG_NS = "http://www.w3.org/2000/svg";
 
-  function ensureMap(mapId) {
-    if (!annot[mapId]) annot[mapId] = {};
-    PHASES.forEach(function (p) {
-      if (!Array.isArray(annot[mapId][p])) annot[mapId][p] = [];
-    });
-  }
-
   function currentMap() {
     return MAPS_DATA.maps.find(function (m) { return m.id === currentMapId; });
+  }
+
+  // 按地图模式取分组：爆破四组，热点 P1–P5
+  function groupsFor(map) {
+    return map.modeId === "snd" ? SND_GROUPS : HP_GROUPS;
+  }
+
+  function ensureMap(mapId) {
+    if (!annot[mapId]) annot[mapId] = {};
+    groupsFor(currentMap()).forEach(function (g) {
+      if (!Array.isArray(annot[mapId][g.key])) annot[mapId][g.key] = [];
+    });
   }
 
   // 点击位置 → 相对图片的百分比坐标
@@ -213,10 +232,10 @@
     if (!currentMapId) return;
     ensureMap(currentMapId);
 
-    PHASES.forEach(function (phase) {
-      var pts = annot[currentMapId][phase];
+    groupsFor(currentMap()).forEach(function (g) {
+      var pts = annot[currentMapId][g.key];
       if (pts.length === 0) return;
-      var isActive = phase === currentPhase;
+      var isActive = g.key === currentKey;
 
       if (pts.length >= 3) {
         // 已成形区域
@@ -225,7 +244,7 @@
         poly.setAttribute("class", isActive ? "poly-active" : "poly-done");
         svg.appendChild(poly);
       } else if (isActive) {
-        // 当前阶段点还不够 3 个：先画连线预览
+        // 当前分组点还不够 3 个：先画连线预览
         var line = document.createElementNS(SVG_NS, "polyline");
         line.setAttribute("points", pointsToStr(pts));
         line.setAttribute("class", "poly-line");
@@ -250,18 +269,18 @@
   function renderZoneList() {
     zoneList.innerHTML = "";
     if (!currentMapId) return;
-    PHASES.forEach(function (phase) {
-      var pts = annot[currentMapId][phase];
+    groupsFor(currentMap()).forEach(function (g) {
+      var pts = annot[currentMapId][g.key];
       var item = document.createElement("div");
       item.className = "zone-item";
       var left = document.createElement("span");
-      left.innerHTML = "<b>" + phase + "</b> · " + pts.length + " 点" + (pts.length >= 3 ? "" : "（不足 3 点）");
+      left.innerHTML = "<b>" + g.label + "</b> · " + pts.length + " 点" + (pts.length >= 3 ? "" : "（不足 3 点）");
       var del = document.createElement("button");
       del.type = "button";
       del.className = "mini";
       del.textContent = "删除";
       del.addEventListener("click", function () {
-        annot[currentMapId][phase] = [];
+        annot[currentMapId][g.key] = [];
         render();
       });
       item.append(left, del);
@@ -271,10 +290,10 @@
 
   // 生成当前地图的 zones 导出片段
   function buildZones() {
-    return PHASES.filter(function (p) {
-      return annot[currentMapId] && annot[currentMapId][p].length >= 3;
-    }).map(function (p) {
-      return { phase: p, points: annot[currentMapId][p] };
+    return groupsFor(currentMap()).filter(function (g) {
+      return annot[currentMapId] && annot[currentMapId][g.key].length >= 3;
+    }).map(function (g) {
+      return { phase: g.key, points: annot[currentMapId][g.key] };
     });
   }
 
@@ -299,18 +318,22 @@
     var map = currentMap();
     // data.js 中 image 相对站点根，工具位于 tools/ 下，补前缀 ../
     mapImg.src = "../" + map.image;
+    var groups = groupsFor(map);
+    currentKey = groups[0].key;
+    fillPhases(groups);
     render();
   }
 
-  // 阶段按钮
-  function fillPhases() {
-    PHASES.forEach(function (p) {
+  // 分组按钮（按当前地图模式生成）
+  function fillPhases(groups) {
+    phaseRow.innerHTML = "";
+    groups.forEach(function (g) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "phase-btn" + (p === currentPhase ? " active" : "");
-      b.textContent = p;
+      b.className = "phase-btn" + (g.key === currentKey ? " active" : "");
+      b.textContent = g.label;
       b.addEventListener("click", function () {
-        currentPhase = p;
+        currentKey = g.key;
         Array.prototype.forEach.call(phaseRow.children, function (el) { el.classList.remove("active"); });
         b.classList.add("active");
         render();
@@ -323,19 +346,19 @@
   mapImg.addEventListener("click", function (e) {
     if (!currentMapId) return;
     ensureMap(currentMapId);
-    annot[currentMapId][currentPhase].push(toPercent(e));
+    annot[currentMapId][currentKey].push(toPercent(e));
     render();
   });
 
   document.getElementById("undoBtn").addEventListener("click", function () {
     if (!currentMapId) return;
-    annot[currentMapId][currentPhase].pop();
+    annot[currentMapId][currentKey].pop();
     render();
   });
 
   document.getElementById("clearBtn").addEventListener("click", function () {
     if (!currentMapId) return;
-    annot[currentMapId][currentPhase] = [];
+    annot[currentMapId][currentKey] = [];
     render();
   });
 
@@ -353,7 +376,6 @@
 
   // 初始化
   fillMaps();
-  fillPhases();
   if (MAPS_DATA.maps.length) selectMap(MAPS_DATA.maps[0].id);
 })();
 </script>
