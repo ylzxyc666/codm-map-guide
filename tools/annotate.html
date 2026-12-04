@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>热点区域标注工具 · CODM 攻略站</title>
+<title>点位/区域标注工具 · CODM 攻略站</title>
 <style>
   :root {
     --bg: #16181d;
@@ -60,6 +60,9 @@
   .poly-active { fill: rgba(232,163,61,0.28); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
   .poly-line { fill: none; stroke: var(--accent); stroke-width: 0.8; stroke-dasharray: 2 1.5; }
   .vertex { fill: var(--accent); }
+  .spot-dot { fill: var(--accent); stroke: #16181d; stroke-width: 0.8; }
+  .spot-dot.active { fill: #fff; stroke: var(--accent); stroke-width: 1.2; }
+  .spot-label { fill: #16181d; font-size: 2.6px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
 
   /* 控制面板 */
   .panel {
@@ -73,7 +76,7 @@
     align-self: start;
   }
   .panel label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
-  select, textarea {
+  select, textarea, input[type=text] {
     width: 100%;
     background: var(--panel-2);
     color: var(--text);
@@ -83,10 +86,10 @@
     font-size: 14px;
     font-family: inherit;
   }
-  textarea { min-height: 150px; resize: vertical; font-size: 12px; line-height: 1.5; }
+  textarea { min-height: 120px; resize: vertical; font-size: 12px; line-height: 1.5; }
 
-  .phase-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .phase-btn {
+  .phase-row, .mode-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .phase-btn, .mode-btn {
     border: 1px solid var(--line);
     background: var(--panel-2);
     color: var(--text-dim);
@@ -95,7 +98,7 @@
     cursor: pointer;
     font-size: 14px;
   }
-  .phase-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .phase-btn.active, .mode-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .act-btn {
@@ -109,20 +112,23 @@
   }
   .act-btn:hover { border-color: var(--accent); }
   .act-btn.danger:hover { border-color: #ef8f8f; color: #ef8f8f; }
-
-  .zone-list { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-  .zone-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-dim); }
-  .zone-item b { color: var(--text); }
-  .zone-item .mini { background: none; border: none; color: #ef8f8f; cursor: pointer; font-size: 12px; }
-
-  .note { font-size: 12px; color: var(--text-dim); }
   .copy-btn { width: 100%; }
+
+  .zone-list, .spot-list { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+  .zone-item, .spot-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-dim); }
+  .zone-item b, .spot-item b { color: var(--text); }
+  .spot-item.sel { color: var(--accent); }
+  .zone-item .mini, .spot-item .mini { background: none; border: none; color: #ef8f8f; cursor: pointer; font-size: 12px; }
+
+  .spot-form { display: flex; flex-direction: column; gap: 8px; }
+  .note { font-size: 12px; color: var(--text-dim); }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>热点区域标注工具</h1>
-  <p class="hint">在地图上逐点点出热点区域轮廓；坐标自动换算为百分比。描完后把右侧 JSON 交给助手回填进 <code>data.js</code> 的 <code>zones</code> 字段。本工具为本地辅助页面，不依赖后端。</p>
+  <h1>点位 / 区域标注工具</h1>
+  <p class="hint">「区域轮廓」描热点/包点多边形；「点位标注」在分组内点出具体点位并填写名称/位置/用途。坐标自动换算为百分比，导出 JSON 交给助手回填进 <code>data.js</code>。本地辅助页面，不依赖后端。</p>
 
   <div class="layout">
     <section class="stage">
@@ -137,32 +143,71 @@
       </div>
 
       <div>
-        <label>当前正在标注的区域分组</label>
-        <div class="phase-row" id="phaseRow"></div>
-      </div>
-
-      <div class="btn-row">
-        <button type="button" class="act-btn" id="undoBtn">撤销上一点</button>
-        <button type="button" class="act-btn danger" id="clearBtn">清空本块</button>
+        <label>标注模式</label>
+        <div class="mode-row" id="modeRow">
+          <button type="button" class="mode-btn" data-mode="zone">区域轮廓</button>
+          <button type="button" class="mode-btn" data-mode="spot">点位标注</button>
+        </div>
       </div>
 
       <div>
+        <label>当前分组（热点 P1–P5 / 爆破 A·B·攻家·守家）</label>
+        <div class="phase-row" id="phaseRow"></div>
+      </div>
+
+      <!-- 区域模式按钮 -->
+      <div class="btn-row" id="zoneBtns">
+        <button type="button" class="act-btn" id="undoBtn">撤销上一点</button>
+        <button type="button" class="act-btn danger" id="clearZoneBtn">清空本块</button>
+      </div>
+
+      <!-- 点位模式按钮 -->
+      <div class="btn-row hidden" id="spotBtns">
+        <button type="button" class="act-btn danger" id="clearSpotBtn">清空本组点位</button>
+      </div>
+
+      <!-- 区域列表 -->
+      <div id="zonePanel">
         <label>已标注区域</label>
         <div class="zone-list" id="zoneList"></div>
       </div>
 
-      <div>
-        <label>导出 zones JSON（当前地图）</label>
-        <textarea id="exportBox" readonly></textarea>
-      </div>
-      <button type="button" class="act-btn copy-btn" id="copyBtn">复制 JSON</button>
-      <div class="btn-row">
-        <button type="button" class="act-btn" id="downloadBtn">下载 JSON 文件</button>
-        <button type="button" class="act-btn" id="importBtn">导入 JSON 文件</button>
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <!-- 点位表单 + 列表 -->
+      <div id="spotPanel" class="hidden">
+        <label>点位信息（选中列表项可编辑）</label>
+        <div class="spot-form">
+          <input type="text" id="spotName" placeholder="点位名称，如：油桶掩体防守位">
+          <input type="text" id="spotPosition" placeholder="位置，如：第二个热点旁油桶掩体处">
+          <input type="text" id="spotPurpose" placeholder="用途，如：借掩体防守门洞及右路来敌">
+          <textarea id="spotNote" placeholder="备注（选填）：配合要点、风险、待核实事项"></textarea>
+        </div>
+        <label style="margin-top:10px">本组点位</label>
+        <div class="spot-list" id="spotList"></div>
       </div>
 
-      <p class="note">提示：单击图片加点；至少 3 个点成一块区域。标注会自动保存在本浏览器（localStorage），关掉页面再打开不丢；也可下载 JSON 备份或导入继续编辑。</p>
+      <div>
+        <label>导出 zones JSON（区域多边形，当前地图）</label>
+        <textarea id="exportBox" readonly></textarea>
+      </div>
+      <button type="button" class="act-btn copy-btn" id="copyZonesBtn">复制 zones JSON</button>
+      <div class="btn-row">
+        <button type="button" class="act-btn" id="downloadZonesBtn">下载 zones 文件</button>
+        <button type="button" class="act-btn" id="importZonesBtn">导入 zones 文件</button>
+        <input type="file" id="importZonesFile" accept="application/json,.json" hidden>
+      </div>
+
+      <div>
+        <label>导出 spots JSON（点位，当前地图）</label>
+        <textarea id="spotExportBox" readonly></textarea>
+      </div>
+      <button type="button" class="act-btn copy-btn" id="copySpotsBtn">复制 spots JSON</button>
+      <div class="btn-row">
+        <button type="button" class="act-btn" id="downloadSpotsBtn">下载 spots 文件</button>
+        <button type="button" class="act-btn" id="importSpotsBtn">导入 spots 文件</button>
+        <input type="file" id="importSpotsFile" accept="application/json,.json" hidden>
+      </div>
+
+      <p class="note">提示：区域模式单击图片加轮廓顶点；点位模式单击图片新增点位并在右侧填写说明。标注自动保存在本浏览器（localStorage），关掉不丢；也可下载 JSON 备份或导入继续编辑。</p>
     </aside>
   </div>
 </div>
@@ -199,17 +244,32 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(annot)); } catch (e) { /* 存储不可用时忽略 */ }
   }
 
-  // annot[mapId][key] = [[x, y], ...]，百分比坐标（0–100，保留 1 位小数）
+  // 区域：annot[mapId][key] = [[x, y], ...]
+  // 点位：annot.spots[mapId][key] = [{ name, x, y, position, purpose, note }]
   var annot = loadAnnot();
+  if (!annot.spots) annot.spots = {};
+
   var currentMapId = null;
   var currentKey = "P1";
+  var currentMode = "zone"; // zone | spot
+  var currentSpotIdx = -1;  // 当前选中点位序号
 
   var mapSelect = document.getElementById("mapSelect");
   var phaseRow = document.getElementById("phaseRow");
   var mapImg = document.getElementById("mapImg");
   var svg = document.getElementById("zoneSvg");
   var zoneList = document.getElementById("zoneList");
+  var spotList = document.getElementById("spotList");
+  var zonePanel = document.getElementById("zonePanel");
+  var spotPanel = document.getElementById("spotPanel");
+  var zoneBtns = document.getElementById("zoneBtns");
+  var spotBtns = document.getElementById("spotBtns");
   var exportBox = document.getElementById("exportBox");
+  var spotExportBox = document.getElementById("spotExportBox");
+  var spotName = document.getElementById("spotName");
+  var spotPosition = document.getElementById("spotPosition");
+  var spotPurpose = document.getElementById("spotPurpose");
+  var spotNote = document.getElementById("spotNote");
   var SVG_NS = "http://www.w3.org/2000/svg";
 
   function currentMap() {
@@ -221,12 +281,37 @@
     return map.modeId === "snd" ? SND_GROUPS : HP_GROUPS;
   }
 
+  // zone 文案 → 分组 key（导出/导入用）
+  function zoneToKey(map, zone) {
+    if (map.modeId === "snd") {
+      var g = SND_GROUPS.find(function (x) { return x.label === zone; });
+      return g ? g.key : null;
+    }
+    var m = String(zone || "").match(/第\s*(\d+)\s*热点/);
+    return m ? "P" + m[1] : null;
+  }
+  // 分组 key → zone 文案（导出用）
+  function keyToZone(map, key) {
+    if (map.modeId === "snd") {
+      var g = SND_GROUPS.find(function (x) { return x.key === key; });
+      return g ? g.label : key;
+    }
+    return "第 " + Number(key.slice(1)) + " 热点";
+  }
+
   function ensureMap(mapId) {
     if (!annot[mapId]) annot[mapId] = {};
     groupsFor(currentMap()).forEach(function (g) {
       if (!Array.isArray(annot[mapId][g.key])) annot[mapId][g.key] = [];
     });
+    if (!annot.spots[mapId]) annot.spots[mapId] = {};
+    groupsFor(currentMap()).forEach(function (g) {
+      if (!Array.isArray(annot.spots[mapId][g.key])) annot.spots[mapId][g.key] = [];
+    });
   }
+
+  function zonePoints(mapId, key) { return annot[mapId][key]; }
+  function spotPoints(mapId, key) { return annot.spots[mapId][key]; }
 
   // 点击位置 → 相对图片的百分比坐标
   function toPercent(e) {
@@ -242,32 +327,38 @@
     return points.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
   }
 
-  // 重绘画布叠加层
+  /* ---------- 渲染 ---------- */
   function render() {
     svg.innerHTML = "";
     if (!currentMapId) return;
     ensureMap(currentMapId);
 
+    renderPolys();
+    renderSpots();
+    renderZoneList();
+    renderSpotList();
+    renderExport();
+  }
+
+  // 区域多边形 + 顶点
+  function renderPolys() {
     groupsFor(currentMap()).forEach(function (g) {
-      var pts = annot[currentMapId][g.key];
+      var pts = zonePoints(currentMapId, g.key);
       if (pts.length === 0) return;
       var isActive = g.key === currentKey;
 
       if (pts.length >= 3) {
-        // 已成形区域
         var poly = document.createElementNS(SVG_NS, "polygon");
         poly.setAttribute("points", pointsToStr(pts));
         poly.setAttribute("class", isActive ? "poly-active" : "poly-done");
         svg.appendChild(poly);
       } else if (isActive) {
-        // 当前分组点还不够 3 个：先画连线预览
         var line = document.createElementNS(SVG_NS, "polyline");
         line.setAttribute("points", pointsToStr(pts));
         line.setAttribute("class", "poly-line");
         svg.appendChild(line);
       }
 
-      // 顶点圆点
       pts.forEach(function (p) {
         var c = document.createElementNS(SVG_NS, "circle");
         c.setAttribute("cx", p[0]);
@@ -277,16 +368,34 @@
         svg.appendChild(c);
       });
     });
+  }
 
-    renderZoneList();
-    renderExport();
+  // 点位圆点 + 编号
+  function renderSpots() {
+    groupsFor(currentMap()).forEach(function (g) {
+      var spots = spotPoints(currentMapId, g.key);
+      spots.forEach(function (s, i) {
+        var c = document.createElementNS(SVG_NS, "circle");
+        c.setAttribute("cx", s.x);
+        c.setAttribute("cy", s.y);
+        c.setAttribute("r", 1.8);
+        c.setAttribute("class", "spot-dot" + (g.key === currentKey && i === currentSpotIdx ? " active" : ""));
+        svg.appendChild(c);
+        var t = document.createElementNS(SVG_NS, "text");
+        t.setAttribute("x", s.x);
+        t.setAttribute("y", s.y);
+        t.setAttribute("class", "spot-label");
+        t.textContent = i + 1;
+        svg.appendChild(t);
+      });
+    });
   }
 
   function renderZoneList() {
     zoneList.innerHTML = "";
     if (!currentMapId) return;
     groupsFor(currentMap()).forEach(function (g) {
-      var pts = annot[currentMapId][g.key];
+      var pts = zonePoints(currentMapId, g.key);
       var item = document.createElement("div");
       item.className = "zone-item";
       var left = document.createElement("span");
@@ -296,27 +405,101 @@
       del.className = "mini";
       del.textContent = "删除";
       del.addEventListener("click", function () {
-        annot[currentMapId][g.key] = [];
-        saveAnnot();
-        render();
+        zonePoints(currentMapId, g.key).length = 0;
+        saveAnnot(); render();
       });
       item.append(left, del);
       zoneList.appendChild(item);
     });
   }
 
-  // 生成当前地图的 zones 导出片段
-  function buildZones() {
-    return groupsFor(currentMap()).filter(function (g) {
-      return annot[currentMapId] && annot[currentMapId][g.key].length >= 3;
-    }).map(function (g) {
-      return { phase: g.key, points: annot[currentMapId][g.key] };
+  function renderSpotList() {
+    spotList.innerHTML = "";
+    if (!currentMapId) return;
+    var spots = spotPoints(currentMapId, currentKey);
+    spots.forEach(function (s, i) {
+      var item = document.createElement("div");
+      item.className = "spot-item" + (i === currentSpotIdx ? " sel" : "");
+      var left = document.createElement("span");
+      left.innerHTML = "<b>" + (i + 1) + ".</b> " + (s.name || "未命名点位");
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "mini";
+      del.textContent = "删除";
+      del.addEventListener("click", function () {
+        spots.splice(i, 1);
+        currentSpotIdx = -1;
+        saveAnnot(); render();
+      });
+      item.append(left, del);
+      item.addEventListener("click", function () {
+        currentSpotIdx = i;
+        fillSpotForm(s);
+        render();
+      });
+      spotList.appendChild(item);
     });
   }
 
+  // 表单回填当前选中点位
+  function fillSpotForm(s) {
+    spotName.value = s.name || "";
+    spotPosition.value = s.position || "";
+    spotPurpose.value = s.purpose || "";
+    spotNote.value = s.note || "";
+  }
+
+  // 表单输入 → 写回选中点位
+  function bindSpotForm() {
+    var fields = [
+      [spotName, "name"], [spotPosition, "position"], [spotPurpose, "purpose"], [spotNote, "note"]
+    ];
+    fields.forEach(function (pair) {
+      pair[0].addEventListener("input", function () {
+        if (currentSpotIdx < 0) return;
+        var spots = spotPoints(currentMapId, currentKey);
+        var s = spots[currentSpotIdx];
+        if (!s) return;
+        s[pair[1]] = pair[0].value;
+        saveAnnot(); renderExport();
+      });
+    });
+  }
+
+  // 导出 zones
+  function buildZones() {
+    return groupsFor(currentMap()).filter(function (g) {
+      return zonePoints(currentMapId, g.key).length >= 3;
+    }).map(function (g) {
+      return { phase: g.key, points: zonePoints(currentMapId, g.key) };
+    });
+  }
+
+  // 导出 spots（对齐 data.js 点位条目）
+  function buildSpots() {
+    var map = currentMap();
+    var out = [];
+    groupsFor(map).forEach(function (g) {
+      spotPoints(currentMapId, g.key).forEach(function (s, i) {
+        out.push({
+          id: currentMapId + "-" + g.key.toLowerCase() + "-" + String(i + 1).padStart(2, "0"),
+          name: s.name,
+          zone: keyToZone(map, g.key),
+          x: s.x, y: s.y,
+          position: s.position,
+          purpose: s.purpose,
+          note: s.note,
+          verified: false
+        });
+      });
+    });
+    return out;
+  }
+
   function renderExport() {
-    if (!currentMapId) { exportBox.value = ""; return; }
+    if (!currentMapId) { exportBox.value = ""; spotExportBox.value = ""; return; }
     exportBox.value = JSON.stringify(buildZones(), null, 2);
+    spotExportBox.value = JSON.stringify(buildSpots(), null, 2);
   }
 
   // 填充地图下拉
@@ -333,15 +516,15 @@
     currentMapId = mapId;
     ensureMap(mapId);
     var map = currentMap();
-    // data.js 中 image 相对站点根，工具位于 tools/ 下，补前缀 ../
     mapImg.src = "../" + map.image;
     var groups = groupsFor(map);
     currentKey = groups[0].key;
+    currentSpotIdx = -1;
     fillPhases(groups);
     render();
   }
 
-  // 分组按钮（按当前地图模式生成）
+  // 分组按钮
   function fillPhases(groups) {
     phaseRow.innerHTML = "";
     groups.forEach(function (g) {
@@ -351,6 +534,7 @@
       b.textContent = g.label;
       b.addEventListener("click", function () {
         currentKey = g.key;
+        currentSpotIdx = -1;
         Array.prototype.forEach.call(phaseRow.children, function (el) { el.classList.remove("active"); });
         b.classList.add("active");
         render();
@@ -359,60 +543,101 @@
     });
   }
 
-  // 画布单击加点
+  // 模式切换
+  function setMode(mode) {
+    currentMode = mode;
+    Array.prototype.forEach.call(document.querySelectorAll(".mode-btn"), function (el) {
+      el.classList.toggle("active", el.dataset.mode === mode);
+    });
+    zonePanel.classList.toggle("hidden", mode !== "zone");
+    zoneBtns.classList.toggle("hidden", mode !== "zone");
+    spotPanel.classList.toggle("hidden", mode !== "spot");
+    spotBtns.classList.toggle("hidden", mode !== "spot");
+    render();
+  }
+
+  // 画布单击：区域模式加点；点位模式新增点位
   mapImg.addEventListener("click", function (e) {
     if (!currentMapId) return;
     ensureMap(currentMapId);
-    annot[currentMapId][currentKey].push(toPercent(e));
+    var pt = toPercent(e);
+
+    if (currentMode === "zone") {
+      zonePoints(currentMapId, currentKey).push(pt);
+    } else {
+      var spots = spotPoints(currentMapId, currentKey);
+      var map = currentMap();
+      var idx = spots.length;
+      spots.push({
+        name: keyToZone(map, currentKey) + " 点位 " + (idx + 1),
+        x: pt[0], y: pt[1],
+        position: "", purpose: "", note: ""
+      });
+      currentSpotIdx = idx;
+      fillSpotForm(spots[idx]);
+    }
     saveAnnot();
     render();
   });
 
   document.getElementById("undoBtn").addEventListener("click", function () {
     if (!currentMapId) return;
-    annot[currentMapId][currentKey].pop();
-    saveAnnot();
-    render();
+    zonePoints(currentMapId, currentKey).pop();
+    saveAnnot(); render();
   });
 
-  document.getElementById("clearBtn").addEventListener("click", function () {
+  document.getElementById("clearZoneBtn").addEventListener("click", function () {
     if (!currentMapId) return;
-    annot[currentMapId][currentKey] = [];
-    saveAnnot();
-    render();
+    zonePoints(currentMapId, currentKey).length = 0;
+    saveAnnot(); render();
+  });
+
+  document.getElementById("clearSpotBtn").addEventListener("click", function () {
+    if (!currentMapId) return;
+    spotPoints(currentMapId, currentKey).length = 0;
+    currentSpotIdx = -1;
+    saveAnnot(); render();
   });
 
   mapSelect.addEventListener("change", function () { selectMap(mapSelect.value); });
 
-  document.getElementById("copyBtn").addEventListener("click", function () {
-    exportBox.select();
-    var done = function () { /* 复制完成 */ };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(exportBox.value).then(done, function () { document.execCommand("copy"); });
-    } else {
-      document.execCommand("copy");
-    }
+  Array.prototype.forEach.call(document.querySelectorAll(".mode-btn"), function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
   });
 
-  // 下载当前地图 zones 为 JSON 文件备份
-  document.getElementById("downloadBtn").addEventListener("click", function () {
-    var data = JSON.stringify(buildZones(), null, 2);
-    var blob = new Blob([data], { type: "application/json" });
+  // 通用：复制 / 下载 / 导入
+  function copyText(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {}, function () { document.execCommand("copy"); });
+    } else { document.execCommand("copy"); }
+  }
+  function downloadJson(filename, data) {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = currentMapId + "-zones.json";
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("copyZonesBtn").addEventListener("click", function () { copyText(exportBox.value); });
+  document.getElementById("copySpotsBtn").addEventListener("click", function () { copyText(spotExportBox.value); });
+
+  document.getElementById("downloadZonesBtn").addEventListener("click", function () {
+    downloadJson(currentMapId + "-zones.json", buildZones());
+  });
+  document.getElementById("downloadSpotsBtn").addEventListener("click", function () {
+    downloadJson(currentMapId + "-spots.json", buildSpots());
   });
 
-  // 导入 JSON 文件，回填当前地图对应分组
-  var importFile = document.getElementById("importFile");
-  document.getElementById("importBtn").addEventListener("click", function () { importFile.click(); });
-  importFile.addEventListener("change", function () {
-    var file = importFile.files && importFile.files[0];
+  // 导入 zones（沿用原结构：[{ phase, points }]）
+  var importZonesFile = document.getElementById("importZonesFile");
+  document.getElementById("importZonesBtn").addEventListener("click", function () { importZonesFile.click(); });
+  importZonesFile.addEventListener("change", function () {
+    var file = importZonesFile.files && importZonesFile.files[0];
     if (!file) return;
     var reader = new FileReader();
     reader.onload = function () {
@@ -428,19 +653,47 @@
             return [Number(p[0]), Number(p[1])];
           });
         });
-        saveAnnot();
-        render();
-      } catch (e) {
-        alert("导入失败：JSON 格式不正确");
-      }
-      importFile.value = "";
+        saveAnnot(); render();
+      } catch (e) { alert("导入失败：JSON 格式不正确"); }
+      importZonesFile.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // 导入 spots（[{ zone, name, x, y, position, purpose, note }]）
+  var importSpotsFile = document.getElementById("importSpotsFile");
+  document.getElementById("importSpotsBtn").addEventListener("click", function () { importSpotsFile.click(); });
+  importSpotsFile.addEventListener("change", function () {
+    var file = importSpotsFile.files && importSpotsFile.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var arr = JSON.parse(reader.result);
+        if (!Array.isArray(arr)) throw new Error("应为 spots 数组");
+        ensureMap(currentMapId);
+        var map = currentMap();
+        arr.forEach(function (s) {
+          var key = zoneToKey(map, s.zone);
+          if (!key) return;
+          spotPoints(currentMapId, key).push({
+            name: s.name || "",
+            x: Number(s.x), y: Number(s.y),
+            position: s.position || "", purpose: s.purpose || "", note: s.note || ""
+          });
+        });
+        saveAnnot(); render();
+      } catch (e) { alert("导入失败：JSON 格式不正确"); }
+      importSpotsFile.value = "";
     };
     reader.readAsText(file);
   });
 
   // 初始化
+  bindSpotForm();
   fillMaps();
   if (MAPS_DATA.maps.length) selectMap(MAPS_DATA.maps[0].id);
+  setMode("zone");
 })();
 </script>
 </body>
